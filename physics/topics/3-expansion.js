@@ -12,6 +12,8 @@ const AL=mi("α"),BE=mi("β"),LL=mi("L"),L0=sb(mi("L"),"0"),DL=up("Δ")+mi("L"),
 const MATS={steel:["steel",12e-6],aluminium:["aluminium",23e-6],copper:["copper",17e-6],brass:["brass",19e-6],concrete:["concrete",12e-6]};
 /* 12 × 10⁻⁶ written nicely */
 const pw=x=>fmt(x).replace(" × ","&thinsp;×&thinsp;");
+/* HW 5, task 1: the steel tape's coefficient, as the homework gives it */
+const TAPE_A=1.2e-5;
 const TERMS={
   lin:["Coefficient of linear expansion","α (alpha): the fraction by which a length grows for every 1 °C of warming. Steel: 12 × 10⁻⁶ per °C, so a 1 m steel bar grows by 0.012 mm for each degree."],
   vol:["Coefficient of volume expansion","β (beta): the fraction by which a volume grows for every 1 °C of warming. Liquids expand much more than solids."]
@@ -62,6 +64,54 @@ PHYS.add("Thermal expansion",[
     K.tag("expansion gap",300,112,{size:11});
     const sx=520,sy=48;K.circle(sx,sy,18,{fill:"marker",c:"heat",w:2,alpha:0.3+0.7*hot});for(let i=0;i<8;i++){const a=i*Math.PI/4+t*0.3;K.line(sx+24*Math.cos(a),sy+24*Math.sin(a),sx+32*Math.cos(a),sy+32*Math.sin(a),{c:"heat",w:2,alpha:hot});}
     thermo(K,80,96,70,0.15+0.75*hot,{});K.tag(`${p.L} m`,165,180,{size:11});}}
+},
+
+/* ===== Surveyor's steel tape (HW 5, task 1) ===== */
+{
+  id:"exp-tape", level:"Easy", title:"Surveyor's steel tape", hw:"HW 5, task 1",
+  base:{L0:50,t1:18,t2:38},
+  random:()=>({L0:pick([20,25,30,50,100]),t1:pick([15,18,20,22]),t2:pick([-25,-15,-10,30,35,38,40])}),
+  calc:p=>{const dT=p.t2-p.t1,dL=TAPE_A*p.L0*dT;return {dT,dL,mm:dL*1000,L:p.L0+dL};},
+  text:(p,G,T)=>`A surveyor uses a steel measuring tape that is ${G("L0",`${p.L0} m`)} long at ${G("t1",`${p.t1} °C`)}. What are (a) the change in its length, in mm, and (b) its length, in m, on a ${p.t2>p.t1?"hot summer":"freezing winter"} day when the temperature is ${G("t2",`${fmt(p.t2)} °C`)}? The ${T("lin","linear expansion coefficient")} of steel is ${G("a","α = 1.2 × 10⁻⁵ K⁻¹")}.`,
+  terms:{lin:TERMS.lin},
+  given:p=>[
+    {k:"L0",sym:L0,name:"starting length",unit:"m",val:p.L0,why:"",look:"The tape's length at the first temperature."},
+    {k:"t1",sym:sb(mi("T"),"1"),name:"starting temperature",unit:"°C",val:p.t1,why:"Only the difference matters, so °C is fine.",look:"The first temperature."},
+    {k:"t2",sym:sb(mi("T"),"2"),name:"new temperature",unit:"°C",val:p.t2,why:p.t2<0?"Keep the minus sign.":"",look:"The second temperature.",gtraps:p.t2<0?[[-p.t2,"Keep the minus sign: it's below zero."]]:[]},
+    {k:"a",sym:AL,name:"coefficient of linear expansion",unit:"1/K",val:TAPE_A,why:"Type it as 1.2e-5.",look:"The number α."}
+  ],
+  find:[{sym:DL,name:"change in length",unit:"mm",why:"Part (a). 1 m = 1000 mm."},{sym:LL,name:"new length",unit:"m",why:"Part (b): the starting length plus the change."}],
+  parts:[
+    {id:"mm",label:"(a) Change in length",sym:DL,unit:"mm",ans:(p,c)=>c.mm,traps:(p,c)=>clean([[c.dL,"That's in metres. Multiply by 1000 for mm."],[TAPE_A*p.L0*(p.t2+p.t1)*1000,"ΔT is the difference: "+fmt(p.t2)+" − "+p.t1+" = "+fmt(c.dT)+" °C."],[TAPE_A*p.L0*1000,"Multiply by the temperature change too."]],c.mm)},
+    {id:"L",label:"(b) New length",sym:LL,unit:"m",tol:0,abs:2e-4,fmt:x=>String(+x.toFixed(4)),closeMsg:"Very close, but the change is only millimetres: keep at least 3 or 4 decimals in metres (like 50.012).",ans:(p,c)=>c.L,
+      traps:(p,c)=>[[p.L0,"That's the starting length. Add the change: L = L₀ + ΔL."],[p.L0-c.dL,p.t2>p.t1?"It's warmer, so the tape gets longer: add ΔL.":"It's colder, so the tape gets shorter: ΔL is negative here, so L = L₀ + ΔL comes out below "+p.L0+" m."],[c.dL,"That's only the change. The question asks for the whole length: L₀ + ΔL."],[p.L0+c.mm,"Add the change in metres, not millimetres."]]}
+  ],
+  idea:()=>`<p>Steel grows a tiny fraction of its length for every degree it warms (and shrinks when it cools).</p>
+    <ul class="plain"><li>(a) The change is <b>α × starting length × temperature change</b>.</li>
+    <li>(b) The new length is the starting length <b>plus</b> that change (negative if it got colder).</li></ul>
+    <p class="small">Try it now. The next hint gives you the formulas.</p>`,
+  formula:()=>EQ(`${DL}${OP("=")}${AL}${L0}${DT}${AND}${LL}${OP("=")}${L0}${OP("+")}${DL}${OP("=")}${L0}${PAREN(`1${OP("+")}${AL}${DT}`)}`)+
+    legend([[AL,"coefficient of linear expansion","1/K"],[L0,"starting length","m"],[DT,"temperature change (new − old)","K or °C"],[LL,"new length","m"]]),
+  plug:(p,c)=>EQ(`${LL}${OP("=")}${p.L0}${OP("×")}${PAREN(`1${OP("+")}1.2${OP("×")}10<sup>−5</sup>${OP("×")}${pr(c.dT)}`)}`)+calcTip(`${p.L0}*(1+1.2e-5*(${c.dT}))`),
+  solution:(p,c)=>steps([
+      ["Temperature change",CALC(`${DT} = ${fmt(p.t2)} − ${p.t1} = ${fmt(c.dT)} °C`)],
+      ["(a) Change",CALC(`${DL} = 1.2 × 10⁻⁵ × ${p.L0} × ${pr(c.dT)} = ${fmt(c.dL)} m = <b>${fmt(c.mm)} mm</b>`)],
+      ["(b) New length",CALC(`${LL} = ${p.L0} ${c.dL<0?"−":"+"} ${fmt(Math.abs(c.dL))} = <b>${+c.L.toFixed(5)} m</b>`)]
+    ])+checkline(`The tape is now ${c.dL>0?"longer":"shorter"} than its markings say, so every distance the surveyor measures reads ${c.dL>0?"a little short":"a little long"}.`)+
+    finalAns(`${DL} = ${fmt(c.mm)} mm, &nbsp;${LL} = ${+c.L.toFixed(5)} m`),
+  sheet:[{name:"New length after expansion",eq:`${LL}${OP("=")}${L0}${PAREN(`1${OP("+")}${AL}${DT}`)}`,note:"ΔL = αL₀ΔT is just the change."}],
+  takeEq:()=>`${LL}${OP("=")}${L0}${PAREN(`1${OP("+")}${AL}${DT}`)}`,
+  takeaway:"ΔL = αL₀ΔT is the change; the new length is L₀ + ΔL. Keep enough decimals: the change is millimetres on metres.",
+  link:"This is HW 5, task 1 (50 m tape, 18 °C → 38 °C). The first numbers are exactly those. “Rail on a hot day” is the same formula, asking only for the change.",
+  viz:viz.slider((p,c)=>({note:"Drag the day's temperature. Above the starting temperature the tape grows; below it, it shrinks.",label:"Temperature",unit:"°C",min:-30,max:50,step:1,value:p.t2,
+    bars:[{label:"Size of the change (full bar = the biggest on this slider)",segs:[{cls:"seg-heat",frac:x=>Math.abs(x-p.t1)/Math.max(50-p.t1,p.t1+30)}]}],
+    read:x=>`${DL} = <b>${fmt(TAPE_A*p.L0*(x-p.t1)*1000)} mm</b>, &nbsp;${LL} = <b>${+(p.L0+TAPE_A*p.L0*(x-p.t1)).toFixed(5)} m</b>`})),
+  scene:{still:3,draw(K,t,p){const u=mod(t,7),f=0.5-0.5*Math.cos(Math.PI*Math.min(1,u/3)),s=(p.t2>p.t1?1:-1)*f;
+    K.rect(0,0,600,220,{fill:p.t2>p.t1?"heat":"blueSoft",c:false,alpha:p.t2>p.t1?0.08*f:0.5*f});
+    const x0=60,len=440+26*s;K.rect(x0,110,len,22,{fill:"marker",c:"ink",w:1.6,r:3});
+    for(let i=0;i<=10;i++){const x=x0+len*i/10;K.line(x,110,x,i%5?120:126,{c:"ink",w:1.2});}
+    K.circle(x0-14,121,18,{fill:"ink2",c:"ink",w:1.6});K.line(x0+len,108,x0+len,150,{c:"ink2",w:1,dash:[3,3]});
+    thermo(K,572,96,70,0.45+0.35*s,{});K.tag(`${p.L0} m at ${p.t1} °C`,250,170,{size:11});K.tag(`${fmt(p.t2)} °C`,520,40,{size:11});loopFade(K,t,7,0.6,0.3);}}
 },
 
 /* ===== Diesel shrinks in the cold (HW 4, task 1) ===== */

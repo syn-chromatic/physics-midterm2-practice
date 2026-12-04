@@ -11,6 +11,8 @@ const {F,mod,fadeIn,tri,flame,thermo,beaker,ice,heatArrow,loopFade}=draw;
 const QQ=mi("Q"),MM=mi("m"),CC=mi("c"),DT=up("Δ")+mi("T"),LL=mi("L"),PP=mi("P"),TT=mi("t");
 const CW=sb(mi("c"),"water"),CI=sb(mi("c"),"ice"),LF=sb(mi("L"),"f"),LV=sb(mi("L"),"v"),Q1=sb(mi("Q"),"1"),Q2=sb(mi("Q"),"2"),Q3=sb(mi("Q"),"3"),TF=sb(mi("T"),"f");
 const deg=x=>`${fmt(x)} °C`;
+/* HW 5, task 2 gives its own constants (slightly different from the ones the other questions state) */
+const HW5={cw:4190,ci:2100,Lf:3.34e5};
 const TERMS={
   spec:["Specific heat","How much heat it takes to warm 1 kg of a material by 1 °C (which is the same as 1 K). Water's is 4186 J/(kg·K): water takes a lot of heat to warm up."],
   fusion:["Heat of fusion","The heat needed to melt 1 kg of a solid that's already at its melting point, without changing its temperature. For ice: 333 kJ/kg."],
@@ -177,6 +179,57 @@ PHYS.add("Heat & phase changes",[
     if(u>2.6)for(let i=0;i<4;i++){const s=mod(t*0.5+i/4,1),x0=255+i*30,y0=92-70*s,pts=[];for(let k=0;k<=8;k++)pts.push([x0+5*Math.sin(k*0.9+t*3+i),y0-k*3]);K.poly(pts,{c:"ink2",w:2,alpha:(1-s)*0.6});}
     heatArrow(K,300,212,300,190,t,{amp:2.5});thermo(K,450,170,120,u<3?0.2+0.6*u/3:0.8,{label:u<3?"warming up":"boiling"});K.tag(`${p.P} W`,170,193,{size:11});
     loopFade(K,t,9,0.6,0.3);}}
+},
+
+/* ===== How much ice to cool water to 0 °C (HW 5, task 2) ===== */
+{
+  id:"heat-icemass", level:"Medium", title:"How much ice is needed?", hw:"HW 5, task 2",
+  base:{V:0.25,tw:25,ti:-20},
+  random:()=>({V:pick([0.1,0.2,0.25,0.3,0.4,0.5,1]),tw:pick([15,20,25,30,35,40]),ti:pick([-5,-10,-15,-20,-25,-30])}),
+  calc:p=>{const Qw=p.V*HW5.cw*p.tw,q=HW5.ci*(-p.ti)+HW5.Lf,m=Qw/q;return {Qw,q,m,g:m*1000};},
+  text:(p,G,T)=>`You cool ${G("V",`${p.V} L`)} of water, initially at ${G("tw",`${p.tw} °C`)}, by adding ice that starts at ${G("ti",`−${-p.ti} °C`)}. How much ice should you add so that the final temperature is exactly 0 °C with all the ice melted? Ignore the container. Use ${G("cw","c = 4190 J/(kg·K)")} for water, ${G("ci","2.1 × 10³ J/(kg·K)")} for ice, and a ${T("fusion","heat of fusion")} of ${G("Lf","3.34 × 10⁵ J/kg")}. Find (a) the heat the water gives up cooling to 0 °C, (b) the heat each kilogram of ice needs to warm to 0 °C and melt, and (c) the mass of ice, in grams.`,
+  terms:{fusion:TERMS.fusion},
+  given:p=>[
+    {k:"V",sym:sb(mi("m"),"water"),name:"mass of the water",unit:"kg",val:p.V,why:`1 L of water has a mass of 1 kg, so ${p.V} L is ${p.V} kg.`,look:"The water's amount, as a mass in kg (1 L of water = 1 kg).",gtraps:[[p.V*1000,"That's in grams (or mL). In kg: 1 L of water = 1 kg."]]},
+    {k:"tw",sym:sb(mi("T"),"water"),name:"water's starting temperature",unit:"°C",val:p.tw,why:"",look:"The water's temperature."},
+    {k:"ti",sym:sb(mi("T"),"ice"),name:"ice's starting temperature",unit:"°C",val:p.ti,why:"Below zero, so keep the minus sign.",look:"The ice's temperature, with its minus sign.",gtraps:[[-p.ti,"Keep the minus sign: the ice starts below 0 °C."]]},
+    {k:"cw",sym:CW,name:"specific heat of water",unit:"J/(kg·K)",val:HW5.cw,why:"Use the value the question gives.",look:"The water's specific heat."},
+    {k:"ci",sym:CI,name:"specific heat of ice",unit:"J/(kg·K)",val:HW5.ci,why:"2.1 × 10³ = 2100.",look:"The ice's specific heat."},
+    {k:"Lf",sym:LF,name:"heat of fusion",unit:"J/kg",val:HW5.Lf,why:"3.34 × 10⁵ = 334 000.",look:"The heat of fusion."}
+  ],
+  find:[{sym:sb(mi("Q"),"water"),name:"heat the water gives up",unit:"J",why:"Part (a)."},{sym:mi("q"),name:"heat each kg of ice needs",unit:"J/kg",why:"Part (b)."},{sym:sb(mi("m"),"ice"),name:"mass of ice",unit:"g",why:"Part (c)."}],
+  parts:[
+    {id:"Qw",label:"(a) Heat the water gives up cooling to 0 °C",sym:sb(mi("Q"),"water"),unit:"J",ans:(p,c)=>c.Qw,traps:(p,c)=>clean([[c.Qw*1000,"Use the mass in kg: "+p.V+" L of water = "+p.V+" kg."],[p.V*HW5.ci*p.tw,"It's water that cools, so use the water's specific heat (4190)."]],c.Qw)},
+    {id:"q",label:"(b) Heat each kg of ice needs",sym:mi("q"),unit:"J/kg",ans:(p,c)=>c.q,traps:(p,c)=>clean([[HW5.Lf,"Melting is only part of it: first the ice warms from "+p.ti+" °C to 0 °C. Add c_ice × "+(-p.ti)+"."],[HW5.ci*(-p.ti),"That only warms the ice to 0 °C. It also has to melt: add L = 334 000."],[HW5.Lf-HW5.ci*(-p.ti),"Both steps take heat in, so add them: c_ice × "+(-p.ti)+" + L."],[HW5.cw*(-p.ti)+HW5.Lf,"While it's still ice, use the ice's specific heat (2100), not water's."]],c.q)},
+    {id:"g",label:"(c) Mass of ice",sym:sb(mi("m"),"ice"),unit:"g",ans:(p,c)=>c.g,traps:(p,c)=>clean([[c.m,"That's in kg. Multiply by 1000 for grams."],[c.Qw/HW5.Lf*1000,"The ice also has to warm up to 0 °C before it melts. Divide by (c_ice·"+(-p.ti)+" + L), not L alone."],[c.Qw/(HW5.ci*(-p.ti))*1000,"The ice also has to melt: include L."],[c.Qw/(HW5.Lf-HW5.ci*(-p.ti))*1000,"Both steps take heat in, so add them: c_ice·"+(-p.ti)+" + L."],[c.Qw*c.q,"Divide: m = Q_water ÷ (heat per kg of ice)."]],c.g)}
+  ],
+  idea:()=>`<p>No heat is lost, so <b>heat given up by the water = heat taken in by the ice</b>.</p>
+    <ul class="plain"><li>(a) The water cools from its starting temperature to exactly 0 °C.</li>
+    <li>(b) Each kilogram of ice first warms up to 0 °C (with ice's specific heat), then melts (heat of fusion), and stays at 0 °C. Add the two.</li>
+    <li>(c) Mass of ice = heat available ÷ heat each kg needs.</li></ul>
+    <p class="small">Try it now. The next hint gives you the formulas.</p>`,
+  formula:()=>EQ(`${sb(mi("m"),"water")}${CW}${PAREN(`${sb(mi("T"),"water")}${OP("−")}0`)}${OP("=")}${sb(mi("m"),"ice")}${PAREN(`${CI}${PAREN(`0${OP("−")}${sb(mi("T"),"ice")}`)}${OP("+")}${LF}`)}`)+EQ(`${sb(mi("m"),"ice")}${OP("=")}${FR(`${sb(mi("m"),"water")}${CW}${sb(mi("T"),"water")}`,`${CI}${PAREN(`0${OP("−")}${sb(mi("T"),"ice")}`)}${OP("+")}${LF}`)}`)+
+    legend([[CW,"specific heat of water","J/(kg·K)"],[CI,"specific heat of ice","J/(kg·K)"],[LF,"heat of fusion","J/kg"]],"Heat lost = heat gained. The final temperature is 0 °C, so the melted ice doesn't warm any further."),
+  plug:(p,c)=>EQ(`${sb(mi("m"),"ice")}${OP("=")}${FR(`${p.V}${OP("×")}4190${OP("×")}${p.tw}`,`2100${OP("×")}${-p.ti}${OP("+")}334000`)}`)+calcTip(`${p.V}*4190*${p.tw}/(2100*${-p.ti}+334000)*1000`," That gives grams."),
+  solution:(p,c)=>steps([
+      ["(a) Water cools to 0 °C",CALC(`${sb(mi("Q"),"water")} = ${p.V} × 4190 × ${p.tw} = <b>${fmt(c.Qw)} J</b>`)],
+      ["(b) Per kg of ice",CALC(`2100 × ${-p.ti} + 334 000 = <b>${fmt(c.q)} J/kg</b>`)],
+      ["(c) Heat lost = heat gained",CALC(`${sb(mi("m"),"ice")} = ${fmt(c.Qw)} ÷ ${fmt(c.q)} = ${fmt(c.m)} kg = <b>${fmt(c.g)} g</b>`)]
+    ])+checkline(`Check: ${fmt(c.m)} kg × ${fmt(c.q)} J/kg = ${fmt(c.m*c.q)} J, the same as the water gives up ✓ Less ice and the drink ends above 0 °C; more and some ice is left floating.`)+
+    finalAns(`${sb(mi("Q"),"water")} = ${fmt(c.Qw)} J, &nbsp;${mi("q")} = ${fmt(c.q)} J/kg, &nbsp;${sb(mi("m"),"ice")} = ${fmt(c.g)} g`),
+  sheet:[{name:"Heat balance with melting",eq:`${sb(mi("m"),"w")}${CW}${up("Δ")}${sb(mi("T"),"w")}${OP("=")}${sb(mi("m"),"i")}${PAREN(`${CI}${up("Δ")}${sb(mi("T"),"i")}${OP("+")}${LF}`)}`,note:"Heat lost = heat gained."}],
+  takeEq:()=>`${sb(mi("m"),"ice")}${OP("=")}${FR(`${sb(mi("m"),"water")}${CW}${sb(mi("T"),"water")}`,`${CI}${up("Δ")}${sb(mi("T"),"ice")}${OP("+")}${LF}`)}`,
+  takeaway:"Heat lost by the water = heat gained by the ice (warm it to 0 °C, then melt it). Solve for the unknown mass.",
+  link:"This is HW 5, task 2 (0.25 L at 25 °C, ice at −20 °C). The first numbers are exactly those. “Ice in a drink” (Hard) is the same balance, solved for the final temperature instead.",
+  viz:viz.slider((p,c)=>({note:"Drag the mass of ice. Below the answer, the water ends above 0 °C; above it, some ice is left floating at 0 °C.",label:"Mass of ice",unit:"g",min:0,max:Math.ceil(c.g*2),step:1,value:Math.round(c.g),
+    bars:[{label:"Heat the ice needs (full bar = what the water can give)",segs:[{cls:"seg-heat",frac:x=>Math.min(1,x/1000*c.q/c.Qw)}]}],
+    read:x=>{const m=x/1000,need=m*c.q;if(Math.abs(need-c.Qw)<c.Qw*0.003)return `<b>Just right</b>: everything ends at 0 °C, all ice melted.`;if(need<c.Qw)return `All the ice melts and the water ends at <b>${fmt((c.Qw-need)/((p.V+m)*HW5.cw))} °C</b>.`;return `Too much: about <b>${fmt((need-c.Qw)/c.q*1000)} g</b> of ice is left over at 0 °C.`;}})),
+  scene:{still:4,draw(K,t,p){const u=mod(t,8),melt=K.clamp((u-1.2)/5,0,1);
+    K.poly([[220,60],[380,60],[366,196],[234,196]],{fill:"card",c:"ink",w:2.4,close:true});
+    K.poly([[225,100],[375,100],[366,196],[234,196]],{fill:"blueSoft",c:false,close:true});K.poly([[220,60],[380,60],[366,196],[234,196]],{c:"ink",w:2.4,close:true});
+    for(let i=0;i<3;i++){const d=K.clamp((u-i*0.3)/0.9,0,1),y=d<1?10+100*d*d:110+3*Math.sin(t*2+i),x=265+35*i;if(melt<1)ice(K,x,y,28*(1-0.85*melt),{alpha:1-0.8*melt});}
+    thermo(K,450,180,120,0.55-0.45*melt,{label:melt>0.98?"0 °C":`${Math.round(p.tw*(1-melt))} °C`});
+    K.tag(`${p.V} L of water`,300,212,{size:11});K.tag("how much ice?",130,60,{size:11});loopFade(K,t,8,0.6,0.3);}}
 },
 
 /* ===== Ice in warm water: the final temperature ===== */

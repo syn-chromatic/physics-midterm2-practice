@@ -70,7 +70,8 @@ Rules that keep things working:
 - Symbols (like `MM`, `QQ`) sit at the top of each topic file; add new ones there.
 - Write temperatures that go into a product or a ratio in kelvin (`toK`). Only differences may stay in °C.
 - The first law is written Q = ΔU + W, with W the work done **by** the gas, everywhere on the site. Keep new questions the same.
-- HW 4 questions use `hw:"HW 4, task N"` and their `base` holds the homework's exact numbers.
+- Homework questions use `hw:"HW 4, task N"` (or HW 5, …) and their `base` holds the homework's exact numbers.
+- Students' progress is saved in their browser by question `id`, so adding questions never loses it. Never rename an existing `id`, and leave `LEGACY_ORDER` in `start.js` as it is.
 
 ## Add a new topic
 

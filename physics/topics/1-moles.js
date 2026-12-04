@@ -13,6 +13,9 @@ const ELEMENTS={Ni:["nickel",58.693],Cu:["copper",63.546],Fe:["iron",55.845],Al:
 const GASES={He:["helium",4.0,1],Ne:["neon",20.2,1],Ar:["argon",39.9,1],N2:["nitrogen",28.0,2],O2:["oxygen",32.0,2],CO2:["carbon dioxide",44.0,3]};
 const gform=k=>k.replace(/(\d)/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
 const one=m=>m%1?String(m):m.toFixed(1);
+/* HW 5, task 3: name, formula, g/mol, and whether it is two atoms of one element */
+const ATOMS={H:["hydrogen atom","H",1.008],He:["helium atom","He",4.003],C:["carbon atom","C",12.01],N:["nitrogen atom","N",14.01],O:["oxygen atom","O",16.00],Fe:["iron atom","Fe",55.85]};
+const MOLS={O2:["oxygen molecule","O₂",32.00,true],N2:["nitrogen molecule","N₂",28.01,true],H2:["hydrogen molecule","H₂",2.016,true],H2O:["water molecule","H₂O",18.02],CO2:["carbon dioxide molecule","CO₂",44.01]};
 const TERMS={
   mole:["Mole","A counting unit, like a dozen but far bigger: one mole is 6.022 × 10²³ particles. That number is Avogadro's number, N_A."],
   molar:["Molar mass","The mass of one mole of a substance, in grams per mole (g/mol). For an element it's the number on the periodic table."],
@@ -68,6 +71,50 @@ PHYS.add("Moles & atoms",[
     for(let i=0;i<7;i++)for(let j=0;j<7;j++){const x=350+i*20,y=64+j*20;if(Math.hypot(x-410,y-124)>86)continue;
       K.circle(x+2.2*Math.sin(t*9+i*1.7+j),y+2.2*Math.cos(t*8+j*2.1+i),7,{fill:"blue",c:false,alpha:0.85});}
     K.tag("each dot = one atom",530,30,{size:11});}}
+},
+
+/* ===== Mass of a single atom and molecule (HW 5, task 3) ===== */
+{
+  id:"mol-single", level:"Easy", title:"Mass of one atom", hw:"HW 5, task 3",
+  base:{a:"H",m:"O2"},
+  random:()=>({a:pick(Object.keys(ATOMS)),m:pick(Object.keys(MOLS))}),
+  calc:p=>{const Ma=ATOMS[p.a][2],Mm=MOLS[p.m][2];return {Ma,Mm,ma:Ma/1000/C.NA,mm:Mm/1000/C.NA};},
+  text:(p,G,T)=>`Calculate the mass of a single ${ATOMS[p.a][0]} (${ATOMS[p.a][1]}) and the mass of a single ${MOLS[p.m][0]} (${MOLS[p.m][1]}), in kg. The ${T("molar","molar masses")} are ${G("Ma",`${ATOMS[p.a][2]} g/mol`)} for ${ATOMS[p.a][1]} and ${G("Mm",`${MOLS[p.m][2]} g/mol`)} for ${MOLS[p.m][1]}.`,
+  terms:{molar:TERMS.molar},
+  given:p=>[
+    {k:"Ma",sym:sb(MOL,ATOMS[p.a][1]),name:`molar mass of ${ATOMS[p.a][1]}`,unit:"kg/mol",val:ATOMS[p.a][2]/1000,why:"In kg/mol, so the answer comes out in kg: divide the g/mol number by 1000.",look:"The first molar mass, in kg/mol (÷ 1000).",gtraps:[[ATOMS[p.a][2],"That's in g/mol. Divide by 1000 for kg/mol, so the mass comes out in kg."]]},
+    {k:"Mm",sym:sb(MOL,MOLS[p.m][1]),name:`molar mass of ${MOLS[p.m][1]}`,unit:"kg/mol",val:MOLS[p.m][2]/1000,why:"In kg/mol.",look:"The second molar mass, in kg/mol (÷ 1000).",gtraps:[[MOLS[p.m][2],"That's in g/mol. Divide by 1000 for kg/mol."]]},
+    NA_GIVEN
+  ],
+  find:p=>[{sym:sb(mi("m"),ATOMS[p.a][1]),name:`mass of one ${ATOMS[p.a][0]}`,unit:"kg",why:"Part (a)."},{sym:sb(mi("m"),MOLS[p.m][1]),name:`mass of one ${MOLS[p.m][0]}`,unit:"kg",why:"Part (b)."}],
+  parts:[
+    {id:"ma",label:p=>`(a) Mass of one ${ATOMS[p.a][0]}`,sym:sb(mi("m"),"1"),unit:"kg",ans:(p,c)=>c.ma,traps:(p,c)=>clean([[c.Ma/C.NA,"That's in grams. Use the molar mass in kg/mol (÷ 1000) to get kg."],[c.Ma/1000*C.NA,"Divide by N_A, don't multiply: one particle is a tiny share of a mole."],[C.NA/(c.Ma/1000),"Upside down: m = M ÷ N_A."]],c.ma)},
+    {id:"mm",label:p=>`(b) Mass of one ${MOLS[p.m][0]}`,sym:sb(mi("m"),"2"),unit:"kg",ans:(p,c)=>c.mm,traps:(p,c)=>clean([[c.Mm/C.NA,"That's in grams. Use kg/mol (÷ 1000)."],[c.Mm/1000*C.NA,"Divide by N_A, don't multiply."],[MOLS[p.m][3]?c.Mm/2/1000/C.NA:NaN,"That's one atom. The "+MOLS[p.m][1]+" molecule has two atoms, so use "+c.Mm+" g/mol."]].filter(t=>Number.isFinite(t[0])),c.mm)}
+  ],
+  idea:()=>`<p>One mole weighs M grams and holds N_A = 6.022 × 10²³ particles. So <b>one</b> particle weighs M ÷ N_A.</p>
+    <ul class="plain"><li>Use M in kg/mol (the g/mol number ÷ 1000) and the answer comes out in kg.</li>
+    <li>For a molecule, use the molecule's molar mass: O₂ is two O atoms, so 2 × 16 = 32 g/mol.</li></ul>
+    <p class="small">Try it now. The next hint gives you the formula.</p>`,
+  formula:()=>EQ(`${sb(mi("m"),"0")}${OP("=")}${FR(MOL,NA)}`)+legend([[sb(mi("m"),"0"),"mass of one atom or molecule","kg"],[MOL,"molar mass","kg/mol"],[NA,"Avogadro's number, 6.022 × 10²³","1/mol"]]),
+  plug:(p,c)=>EQ(`${sb(mi("m"),"1")}${OP("=")}${FR(`${c.Ma}${OP("×")}10<sup>−3</sup>`,`6.022${OP("×")}10<sup>23</sup>`)}${AND}${sb(mi("m"),"2")}${OP("=")}${FR(`${c.Mm}${OP("×")}10<sup>−3</sup>`,`6.022${OP("×")}10<sup>23</sup>`)}`)+calcTip(`${c.Ma}e-3/6.022e23`),
+  solution:(p,c)=>steps([
+      [`(a) ${ATOMS[p.a][1]}`,CALC(`${sb(mi("m"),"1")} = ${c.Ma} × 10⁻³ ÷ 6.022 × 10²³ = <b>${fmt(c.ma)} kg</b>`)],
+      [`(b) ${MOLS[p.m][1]}`,CALC(`${sb(mi("m"),"2")} = ${c.Mm} × 10⁻³ ÷ 6.022 × 10²³ = <b>${fmt(c.mm)} kg</b>`)]
+    ])+checkline(`Sense check: the ${MOLS[p.m][1]} molecule is ${fmt(c.Mm/c.Ma)} times heavier than the ${ATOMS[p.a][1]} atom, the same ratio as their molar masses ✓`)+
+    finalAns(`${sb(mi("m"),"1")} = ${fmt(c.ma)} kg, &nbsp;${sb(mi("m"),"2")} = ${fmt(c.mm)} kg`),
+  sheet:[{name:"Mass of one particle",eq:`${sb(mi("m"),"0")}${OP("=")}${FR(MOL,NA)}`,note:"M in kg/mol gives kg."}],
+  takeEq:()=>`${sb(mi("m"),"0")}${OP("=")}${FR(MOL,NA)}`,
+  takeaway:"Mass of one particle = molar mass (kg/mol) ÷ 6.022 × 10²³.",
+  link:"This is HW 5, task 3 (a hydrogen atom and an oxygen molecule). The first numbers are exactly those. If your homework uses 1 g/mol for hydrogen, you get 1.66 × 10⁻²⁷ kg, which the checker also accepts.",
+  viz:viz.slider((p,c)=>({note:"Drag the molar mass. The mass of one particle grows in step with it: a 32 g/mol molecule weighs 32 times a 1 g/mol atom.",label:"Molar mass",unit:"g/mol",min:1,max:100,step:1,value:Math.round(c.Mm),
+    bars:[{label:"Mass of one particle (full bar = 100 g/mol)",segs:[{cls:"seg-ke",frac:x=>x/100}]}],
+    read:x=>`${sb(mi("m"),"0")} = ${x} × 10⁻³ ÷ 6.022 × 10²³ = <b>${fmt(x/1000/C.NA)} kg</b>`})),
+  scene:{still:1,draw(K,t,p){const w=Math.sin(t*2)*3;
+    K.circle(170,110,80,{fill:"card",c:"ink",w:2.2});K.circle(170+w,110,12,{fill:"blue",c:false});K.tag(`one ${ATOMS[p.a][1]} atom`,170,206,{size:11});
+    K.circle(430,110,80,{fill:"card",c:"ink",w:2.2});const a=t*0.8;
+    if(MOLS[p.m][3]){K.circle(430-18*Math.cos(a),110-18*Math.sin(a),17,{fill:"heat",c:false,alpha:0.9});K.circle(430+18*Math.cos(a),110+18*Math.sin(a),17,{fill:"heat",c:false,alpha:0.9});}
+    else K.circle(430,110,22,{fill:"heat",c:false,alpha:0.9});K.tag(`one ${MOLS[p.m][1]} molecule`,430,206,{size:11});
+    K.tag("1 of 6.022 × 10²³ in a mole",300,22,{size:11});}}
 },
 
 /* ===== How much gas is in a container ===== */

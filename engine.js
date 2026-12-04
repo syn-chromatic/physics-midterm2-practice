@@ -201,7 +201,10 @@ const setLabel=n=>((CFG.sets||[]).find(x=>x.n===n)||{}).label||`Set ${n}`;
 const allDefs=()=>SLOTS.flatMap(sl=>sl.pool?sl.pool.map(d=>Object.assign({},d,{id:sl.id+"/"+(d.level||"v")})):[sl]);
 const val=(x,p)=>typeof x==="function"?x(p):x;
 function freshQ(q,params){return {params:params||Object.assign({},q.base),hints:0,folded:{},armed:false,gv:{},gcheck:{},gmsg:{},grevealed:false,inputs:{},solved:{},fb:{},term:null,usedSolution:false,roundDone:false,solvedWith:null,best:null,wins:0};}
-function save(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}}
+/* The open question is also saved by id, so adding questions later never moves a student to a different one */
+const idAt=i=>i>=QS.length?"#results":QS[i].id;
+const idxOf=v=>{if(typeof v==="number")return v>=0&&v<=QS.length?v:0;if(v==="#results")return QS.length;const i=QS.findIndex(q=>q.id===v);return i<0?0:i;};
+function save(){try{state.curId=idAt(state.cur);localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}}
 const allSolved=q=>q.parts.every(pt=>state.qs[q.id].solved[pt.id]);
 
 /* ---------- rendering ---------- */
@@ -249,7 +252,7 @@ function levelHTML(){const L=lvOpts(),i=Math.max(0,L.indexOf(state.level));
   return `<div class="lvl" role="radiogroup" aria-label="Filter questions by difficulty" style="--n:${L.length};--i:${i}" data-c="${lvKey(L[i])}"><span class="lvl-ic" title="Filter by difficulty">${FUNNEL}</span><span class="lvl-thumb" aria-hidden="true"></span>${L.map((l,k)=>`<button class="lvl-btn${k===i?" is-on":""}${lvc(l)}" role="radio" aria-checked="${k===i}" tabindex="${k===i?0:-1}" data-act="level" data-lv="${l}">${lvc(l)?'<span class="lvl-dot" aria-hidden="true"></span>':""}${l}</button>`).join("")}</div>`;}
 function setLevel(lv,focus){
   if(!lvOpts().includes(lv)||lv===state.level)return;
-  state.curBy=state.curBy||{};state.curBy[state.level]=state.cur;state.level=lv;state.cur=state.curBy[lv]||0;state.allArm=false;
+  state.curBy=state.curBy||{};state.curBy[state.level]=idAt(state.cur);state.level=lv;resolve();state.cur=state.curBy[lv]!=null?idxOf(state.curBy[lv]):0;state.allArm=false;
   const el=$(".lvl"),i=lvOpts().indexOf(lv);   /* slide the thumb on the switch that's already on screen, then redraw the rest */
   if(el){el.style.setProperty("--i",i);el.dataset.c=lvKey(lv);$$(".lvl-btn",el).forEach(b=>{const on=b.dataset.lv===lv;b.classList.toggle("is-on",on);b.setAttribute("aria-checked",on);b.tabIndex=on?0:-1;if(on&&focus)b.focus();});}
   render(true);
@@ -628,6 +631,13 @@ function start(cfg){
   if(!$("#top")){const w=document.createElement("div");w.className="wrap";w.innerHTML='<div id="top"></div><aside id="side" aria-label="Question list"></aside><main id="main"></main>';document.body.appendChild(w);}
   if(!$("#side")){const a=document.createElement("aside");a.id="side";a.setAttribute("aria-label","Question list");$("#top").after(a);}
   try{const raw=localStorage.getItem(STORE);if(raw){const s=JSON.parse(raw);if(s&&s.qs)state=s;}}catch(e){}
+  if(state&&state.curId==null&&CFG.legacyOrder){   /* saved before questions were added: turn its positions into question ids */
+    const lvOf={};allQ().forEach(q=>{lvOf[q.id]=q.level;});
+    const old=l=>CFG.legacyOrder.filter(id=>!CFG.levels||l==null||l===ALL||lvOf[id]===l);
+    const toId=(l,v)=>{if(typeof v!=="number")return v;const o=old(l);return v>=o.length?"#results":o[v];};
+    state.curId=toId(state.level,state.cur);
+    if(state.curBy)Object.keys(state.curBy).forEach(l=>{state.curBy[l]=toId(l,state.curBy[l]);});
+  }
   if(!state)state={cur:0,sheetOpen:false,qs:{}};
   SLOTS.forEach(sl=>{const s=state.qs[sl.id];
     if(s&&s.params&&(!sl.pool||((s.which||0)<sl.pool.length)))return;
@@ -635,6 +645,7 @@ function start(cfg){
     else state.qs[sl.id]=freshQ(sl);});
   if(CFG.levels&&!lvOpts().includes(state.level))state.level=CFG.defaultLevel||lvOpts()[0];
   resolve();
+  if(state.curId!=null)state.cur=idxOf(state.curId);
   if(!(state.cur>=0&&state.cur<=QS.length))state.cur=0;
   if(CFG.themeToggle){try{const t=localStorage.getItem(THEME_KEY);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}
     if(window.matchMedia){const mq=window.matchMedia("(prefers-color-scheme: dark)"),f=()=>{if(!document.documentElement.getAttribute("data-theme"))render();};if(mq.addEventListener)mq.addEventListener("change",f);}}
