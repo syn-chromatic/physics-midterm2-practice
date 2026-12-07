@@ -31,7 +31,7 @@ function plot(o){
   return {
     html:(p,c)=>{const q=o(p,c);
       return `${q.note?`<p class="sec-note">${q.note}</p>`:""}<div class="viz-box">
-        ${q.label?`<label class="viz-l" for="pl-s">${q.label}: <output id="pl-so">${fmt(q.value)}</output> ${q.unit||""}</label>
+        ${q.label?`<label class="viz-l" for="pl-s">${q.label}: <output id="pl-so">${fmt(q.value)}</output> <span class="nf">${q.unit||""}</span></label>
         <input type="range" id="pl-s" min="${q.min}" max="${q.max}" step="${q.step}" value="${q.value}">`:""}
         <svg class="vsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${q.yl} against ${q.xl}">
           <line x1="${L}" y1="${H-B}" x2="${W-Rm}" y2="${H-B}" style="stroke:var(--ink-2);stroke-width:1.2"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" style="stroke:var(--ink-2);stroke-width:1.2"/>
@@ -46,7 +46,7 @@ function plot(o){
           return `<path d="${d}" style="fill:${cv.fill?"var(--blue-soft)":"none"};${st};stroke-width:${cv.cls==="soft"?1.4:2.4};stroke-linejoin:round"/>`;}).join("");
         ctx.$("#pl-m").innerHTML=(q.marks?q.marks(s):[]).map(m=>`<line x1="${X(m.x)}" y1="${T}" x2="${X(m.x)}" y2="${H-B}" style="stroke:var(--${m.c||"ink-2"});stroke-width:1.2;stroke-dasharray:3 4"/><text class="v-text" x="${X(m.x)+4}" y="${T+12+(m.row||0)*14}">${m.label}</text>`).join("");
         const pt=q.point?q.point(s):null,dot=ctx.$("#pl-p");if(pt){dot.style.display="";dot.setAttribute("cx",X(pt[0]));dot.setAttribute("cy",Y(pt[1]));}else dot.style.display="none";
-        ctx.$("#pl-r").innerHTML=q.read?q.read(s):"";};
+        HL.show(ctx.$("#pl-r"),q.read?q.read(s):"");};
       if(r)r.addEventListener("input",upd);upd();}
   };
 }

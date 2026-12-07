@@ -8,7 +8,7 @@ const {C,R3,S3,clean,pr,typ,toK,plot,draw}=PHYS;
 const {F,mod,engineDiagram}=draw;
 
 /* symbols used below */
-const ETA=mi("η"),WW=mi("W"),QH=sb(mi("Q"),"H"),QL=sb(mi("Q"),"L"),TH=sb(mi("T"),"H"),TL=sb(mi("T"),"L"),PP=mi("P"),TT=mi("t"),DS=up("Δ")+mi("S"),KC=sb(mi("K"),"C"),EC=sb(mi("η"),"C"),FF=mi("f");
+const ETA=mi("η"),WW=mi("W"),QH=sb(mi("Q"),"H"),QL=sb(mi("Q"),"L"),TH=sb(mi("T"),"H"),TL=sb(mi("T"),"L"),PP=mi("P"),TT=mi("t"),DS=up("Δ")+mi("S"),KC=sb(mi("K"),"fridge"),EC=sb(mi("η"),"C"),FF=mi("f");
 const TERMS={
   engine:["Heat engine","A machine that takes heat from something hot, turns part of it into work, and dumps the rest into something cold. A car engine, a power station."],
   carnot:["Carnot engine","An ideal, reversible engine. No engine working between the same two temperatures can be more efficient: η = 1 − T_L/T_H."],
@@ -72,7 +72,7 @@ PHYS.add("Engines & the second law",[
   given:p=>[
     {k:"TH",sym:TH,name:"hot temperature",unit:"K",val:p.TH,why:"",look:"The higher temperature."},
     {k:"TL",sym:TL,name:"cold temperature",unit:"K",val:p.TL,why:"",look:"The lower temperature."},
-    {k:"W",sym:WW,name:"work per cycle",unit:"J",val:p.W*1000,why:"In joules, for the power in watts.",look:"The work, in J (× 1000).",gtraps:[[p.W,"Convert kJ to J: × 1000."]]},
+    {k:"W",sym:WW,name:"work per cycle",unit:"J",val:p.W*1000,why:"In joules, for the power in watts.",look:"The work in joules: multiply the kJ by 1000.",gtraps:[[p.W,"Convert kJ to J: × 1000."]]},
     {k:"t",sym:TT,name:"time for one cycle",unit:"s",val:p.t,why:"",look:"How long one cycle lasts."}
   ],
   find:[{sym:ETA,name:"efficiency",unit:"%",why:"Part (a)."},{sym:PP,name:"average power",unit:"W",why:"Part (a)."},{sym:QH,name:"heat from the hot reservoir",unit:"kJ",why:"Part (b)."},{sym:QL,name:"heat to the cold reservoir",unit:"kJ",why:"Part (b)."},{sym:DS,name:"entropy change from the hot reservoir",unit:"J/K",why:"Part (c)."}],
@@ -102,7 +102,7 @@ PHYS.add("Engines & the second law",[
   takeEq:()=>`${EC}${OP("=")}1${OP("−")}${FR(TL,TH)}`,
   takeaway:"Carnot: η = 1 − T_L/T_H (kelvin). Q_H = W/η, Q_L = Q_H − W, and Q_H/T_H = Q_L/T_L, so ΔS over the cycle is 0.",
   link:"This is HW 4, task 3: with the first numbers (879 K, 293 K, 1.85 kJ, 0.32 s) your answers are exactly the homework's.",
-  viz:plot((p,c)=>({note:"Carnot efficiency against the hot temperature, with the cold side fixed. Drag T_H: the hotter the source, the better, but never 100 %.",label:"Hot temperature",unit:"K",min:p.TL+10,max:2000,step:10,value:p.TH,x:[0,2000],y:[0,100],xl:"T_H (K) →",yl:"η (%)",
+  viz:plot((p,c)=>({note:"Carnot efficiency against the hot temperature, with the cold side fixed. Drag T_H: the hotter the source, the better, but never 100 %.",label:"Hot temperature",unit:"K",min:p.TL+10,max:2000,step:10,value:p.TH,x:[0,2000],y:[0,100],xl:"hot temperature (K) →",yl:"η (%)",
     curves:()=>{const a=[];for(let k=0;k<=80;k++){const T=p.TL+1+(2000-p.TL-1)*k/80;a.push([T,(1-p.TL/T)*100]);}return [{pts:a,cls:"main"}];},
     point:s=>[s,(1-p.TL/s)*100],read:s=>`${ETA} = <b>${fmt((1-p.TL/s)*100)} %</b>, &nbsp;${QH} = ${fmt(p.W/(1-p.TL/s))} kJ`})),
   scene:{still:1,draw(K,t,p){engineDiagram(K,t,{hotLabel:`${p.TH} K`,coldLabel:`${p.TL} K`,tags:[[`Q_H = ${fmt(p.W/(1-p.TL/p.TH))} kJ`,390,70,"heat"],[`W = ${p.W} kJ`,400,96,"ok"],[`Q_L`,350,152,"blue"]]});}}
@@ -165,12 +165,12 @@ PHYS.add("Engines & the second law",[
   find:[{sym:KC,name:"coefficient of performance",unit:"",why:"Part (a). No unit."},{sym:WW,name:"work needed",unit:"kJ",why:"Part (b)."},{sym:QH,name:"heat released into the kitchen",unit:"kJ",why:"Part (c)."}],
   parts:[
     {id:"K",label:"(a) Coefficient of performance",sym:KC,unit:"",ans:(p,c)=>c.K,traps:(p,c)=>clean([[c.TH/(c.TH-c.TL),"That's for a heat pump (heat delivered to the warm side). A fridge counts the heat taken out: T_L/(T_H − T_L)."],[1-c.TL/c.TH,"That's an engine's efficiency. A fridge's COP is T_L/(T_H − T_L)."],[p.tin/(p.tout-p.tin),"Use kelvin for T_L on top: "+fmt(p.tin)+" °C = "+fmt(c.TL)+" K."]],c.K)},
-    {id:"W",label:"(b) Work needed",sym:WW,unit:"kJ",ans:(p,c)=>c.W,traps:(p,c)=>clean([[p.QL*c.K,"Divide by the COP: W = Q_L ÷ K."],[p.QL,"An ideal fridge needs much less work than the heat it moves: W = Q_L ÷ K."]],c.W)},
+    {id:"W",label:"(b) Work needed",sym:WW,unit:"kJ",ans:(p,c)=>c.W,traps:(p,c)=>clean([[p.QL*c.K,"Divide by the COP: W = Q_L ÷ K_fridge."],[p.QL,"An ideal fridge needs much less work than the heat it moves: W = Q_L ÷ K_fridge."]],c.W)},
     {id:"QH",label:"(c) Heat released into the kitchen",sym:QH,unit:"kJ",ans:(p,c)=>c.QH,traps:(p,c)=>clean([[p.QL-c.W,"Add the work: the kitchen gets the heat from the food plus the electrical energy, Q_H = Q_L + W."],[p.QL,"The kitchen gets more than Q_L: the work also ends up as heat."]],c.QH)}
   ],
   idea:()=>`<p>A refrigerator is an engine run backwards: you pay work W to move heat Q_L out of the cold inside and dump Q_H into the warm kitchen.</p>
-    <ul class="plain"><li>Energy: <b>Q_H = Q_L + W</b> (the kitchen gets both).</li><li>Its score is the coefficient of performance, <b>K = Q_L/W</b>: what you want ÷ what you pay.</li>
-    <li>For an ideal (Carnot) fridge, K depends only on the temperatures: <b>K = T_L/(T_H − T_L)</b>, in kelvin.</li></ul>
+    <ul class="plain"><li>Energy: <b>Q_H = Q_L + W</b> (the kitchen gets both).</li><li>Its score is the coefficient of performance, <b>K_fridge = Q_L/W</b>: what you want ÷ what you pay.</li>
+    <li>For an ideal (Carnot) fridge, K_fridge depends only on the temperatures: <b>K_fridge = T_L/(T_H − T_L)</b>, in kelvin.</li></ul>
     <p class="small">Try it now. The next hint gives you the formulas.</p>`,
   formula:()=>EQ(`${KC}${OP("=")}${FR(QL,WW)}${OP("=")}${FR(TL,`${TH}${OP("−")}${TL}`)}${AND}${QH}${OP("=")}${QL}${OP("+")}${WW}`)+
     legend([[KC,"coefficient of performance",""],[QL,"heat pulled out of the cold inside",""],[QH,"heat released to the warm room",""],[WW,"work (electrical energy)",""]],"Temperatures in kelvin."),
@@ -184,7 +184,7 @@ PHYS.add("Engines & the second law",[
     finalAns(`${KC} = ${fmt(c.K)}, &nbsp;${WW} = ${fmt(c.W)} kJ, &nbsp;${QH} = ${fmt(c.QH)} kJ`),
   sheet:[{name:"Refrigerator (Carnot)",eq:`${KC}${OP("=")}${FR(QL,WW)}${OP("=")}${FR(TL,`${TH}${OP("−")}${TL}`)}`,note:"Q_H = Q_L + W. Heat pump: T_H/(T_H − T_L)."}],
   takeEq:()=>`${KC}${OP("=")}${FR(TL,`${TH}${OP("−")}${TL}`)}`,
-  takeaway:"Fridge: K = Q_L/W = T_L/(T_H − T_L) in kelvin; the room gets Q_H = Q_L + W.",
+  takeaway:"Fridge: K_fridge = Q_L/W = T_L/(T_H − T_L) in kelvin; the room gets Q_H = Q_L + W.",
   link:"The engine run backwards. Same Carnot temperatures, but now the work goes in.",
   viz:viz.slider((p,c)=>({note:"Drag the kitchen's temperature. The bigger the gap between inside and outside, the more work every kilojoule of cooling costs.",label:"Kitchen temperature",unit:"°C",min:p.tin+2,max:50,step:1,value:p.tout,
     bars:[{label:`Work needed to pull out ${p.QL} kJ (full bar = ${p.QL} kJ)`,segs:[{cls:"seg-alt",frac:x=>(toK(x)-c.TL)/c.TL}]}],

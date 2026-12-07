@@ -79,10 +79,10 @@ PHYS.add("Moles & atoms",[
   base:{a:"H",m:"O2"},
   random:()=>({a:pick(Object.keys(ATOMS)),m:pick(Object.keys(MOLS))}),
   calc:p=>{const Ma=ATOMS[p.a][2],Mm=MOLS[p.m][2];return {Ma,Mm,ma:Ma/1000/C.NA,mm:Mm/1000/C.NA};},
-  text:(p,G,T)=>`Calculate the mass of a single ${ATOMS[p.a][0]} (${ATOMS[p.a][1]}) and the mass of a single ${MOLS[p.m][0]} (${MOLS[p.m][1]}), in kg. The ${T("molar","molar masses")} are ${G("Ma",`${ATOMS[p.a][2]} g/mol`)} for ${ATOMS[p.a][1]} and ${G("Mm",`${MOLS[p.m][2]} g/mol`)} for ${MOLS[p.m][1]}.`,
+  text:(p,G,T)=>`Calculate the mass of a single ${ATOMS[p.a][0]} (<span class="nf">${ATOMS[p.a][1]}</span>) and the mass of a single ${MOLS[p.m][0]} (${MOLS[p.m][1]}), in kg. The ${T("molar","molar masses")} are ${G("Ma",`${ATOMS[p.a][2]} g/mol`)} for <span class="nf">${ATOMS[p.a][1]}</span> and ${G("Mm",`${MOLS[p.m][2]} g/mol`)} for ${MOLS[p.m][1]}.`,
   terms:{molar:TERMS.molar},
   given:p=>[
-    {k:"Ma",sym:sb(MOL,ATOMS[p.a][1]),name:`molar mass of ${ATOMS[p.a][1]}`,unit:"kg/mol",val:ATOMS[p.a][2]/1000,why:"In kg/mol, so the answer comes out in kg: divide the g/mol number by 1000.",look:"The first molar mass, in kg/mol (÷ 1000).",gtraps:[[ATOMS[p.a][2],"That's in g/mol. Divide by 1000 for kg/mol, so the mass comes out in kg."]]},
+    {k:"Ma",sym:sb(MOL,ATOMS[p.a][1]),name:`molar mass of <span class="nf">${ATOMS[p.a][1]}</span>`,unit:"kg/mol",val:ATOMS[p.a][2]/1000,why:"In kg/mol, so the answer comes out in kg: divide the g/mol number by 1000.",look:"The first molar mass, in kg/mol (÷ 1000).",gtraps:[[ATOMS[p.a][2],"That's in g/mol. Divide by 1000 for kg/mol, so the mass comes out in kg."]]},
     {k:"Mm",sym:sb(MOL,MOLS[p.m][1]),name:`molar mass of ${MOLS[p.m][1]}`,unit:"kg/mol",val:MOLS[p.m][2]/1000,why:"In kg/mol.",look:"The second molar mass, in kg/mol (÷ 1000).",gtraps:[[MOLS[p.m][2],"That's in g/mol. Divide by 1000 for kg/mol."]]},
     NA_GIVEN
   ],
@@ -98,9 +98,9 @@ PHYS.add("Moles & atoms",[
   formula:()=>EQ(`${sb(mi("m"),"0")}${OP("=")}${FR(MOL,NA)}`)+legend([[sb(mi("m"),"0"),"mass of one atom or molecule","kg"],[MOL,"molar mass","kg/mol"],[NA,"Avogadro's number, 6.022 × 10²³","1/mol"]]),
   plug:(p,c)=>EQ(`${sb(mi("m"),"1")}${OP("=")}${FR(`${c.Ma}${OP("×")}10<sup>−3</sup>`,`6.022${OP("×")}10<sup>23</sup>`)}${AND}${sb(mi("m"),"2")}${OP("=")}${FR(`${c.Mm}${OP("×")}10<sup>−3</sup>`,`6.022${OP("×")}10<sup>23</sup>`)}`)+calcTip(`${c.Ma}e-3/6.022e23`),
   solution:(p,c)=>steps([
-      [`(a) ${ATOMS[p.a][1]}`,CALC(`${sb(mi("m"),"1")} = ${c.Ma} × 10⁻³ ÷ 6.022 × 10²³ = <b>${fmt(c.ma)} kg</b>`)],
+      [`(a) <span class="nf">${ATOMS[p.a][1]}</span>`,CALC(`${sb(mi("m"),"1")} = ${c.Ma} × 10⁻³ ÷ 6.022 × 10²³ = <b>${fmt(c.ma)} kg</b>`)],
       [`(b) ${MOLS[p.m][1]}`,CALC(`${sb(mi("m"),"2")} = ${c.Mm} × 10⁻³ ÷ 6.022 × 10²³ = <b>${fmt(c.mm)} kg</b>`)]
-    ])+checkline(`Sense check: the ${MOLS[p.m][1]} molecule is ${fmt(c.Mm/c.Ma)} times heavier than the ${ATOMS[p.a][1]} atom, the same ratio as their molar masses ✓`)+
+    ])+checkline(`Sense check: the ${MOLS[p.m][1]} molecule is ${fmt(c.Mm/c.Ma)} times heavier than the <span class="nf">${ATOMS[p.a][1]}</span> atom, the same ratio as their molar masses ✓`)+
     finalAns(`${sb(mi("m"),"1")} = ${fmt(c.ma)} kg, &nbsp;${sb(mi("m"),"2")} = ${fmt(c.mm)} kg`),
   sheet:[{name:"Mass of one particle",eq:`${sb(mi("m"),"0")}${OP("=")}${FR(MOL,NA)}`,note:"M in kg/mol gives kg."}],
   takeEq:()=>`${sb(mi("m"),"0")}${OP("=")}${FR(MOL,NA)}`,
@@ -144,7 +144,7 @@ PHYS.add("Moles & atoms",[
     <p>(b) Moles × Avogadro's number gives the number of particles. (c) Moles × molar mass gives the mass.</p>
     <p class="small">Try it now. The next hint gives you the formulas.</p>`,
   formula:()=>EQ(`${PP}${VV}${OP("=")}${NN}${RR}${TT}${IMPLIES}${NN}${OP("=")}${FR(`${PP}${VV}`,`${RR}${TT}`)}`)+EQ(`${NUM}${OP("=")}${NN}${NA}${AND}${MM}${OP("=")}${NN}${MOL}`)+
-    legend([[PP,"pressure","Pa"],[VV,"volume","m³"],[TT,"temperature (kelvin!)","K"],[RR,"gas constant, 8.314","J/(mol·K)"],[NN,"amount of gas","mol"],[MOL,"molar mass","g/mol"]],"1 kPa = 1000 Pa. 1 L = 0.001 m³. T(K) = t(°C) + 273.15."),
+    legend([[PP,"pressure","Pa"],[VV,"volume","m³"],[TT,"temperature (kelvin!)","K"],[RR,"gas constant, 8.314","J/(mol·K)"],[NN,"amount of gas","mol"],[MOL,"molar mass","g/mol"]],"1 kPa = 1000 Pa. 1 L = 0.001 m³. Kelvin: add 273.15 to the °C value."),
   plug:(p,c)=>EQ(`${NN}${OP("=")}${FR(`${fmt(c.P)}${OP("×")}${c.V}`,`8.314${OP("×")}${fmt(c.T)}`)}`)+EQ(`${NUM}${OP("=")}${NN}${OP("×")}6.022${OP("×")}10<sup>23</sup>${AND}${MM}${OP("=")}${NN}${OP("×")}${c.M}`)+calcTip(`${c.P}*${c.V}/(8.314*${R3(c.T)})`),
   solution:(p,c)=>steps([
       ["Units first",`${PP} = ${p.pk} kPa = ${fmt(c.P)} Pa, &nbsp;${VV} = ${p.V} L = ${c.V} m³, &nbsp;${TT} = ${p.tC} + 273.15 = ${fmt(c.T)} K`],

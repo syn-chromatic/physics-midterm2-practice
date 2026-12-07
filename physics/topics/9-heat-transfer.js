@@ -124,9 +124,9 @@ PHYS.add("Heat transfer",[
   terms:{cond:TERMS.cond},
   given:p=>[
     {k:"A",sym:AA,name:"area",unit:"m²",val:p.A,why:"",look:"The area in m²."},
-    {k:"L1",sym:L1,name:"brick thickness",unit:"m",val:p.L1/100,why:"In metres.",look:"The brick's thickness in m (÷ 100).",gtraps:[[p.L1,"That's in cm. Divide by 100."]]},
+    {k:"L1",sym:L1,name:"brick thickness",unit:"m",val:p.L1/100,why:"In metres.",look:"The brick's thickness in metres: divide the cm by 100.",gtraps:[[p.L1,"That's in cm. Divide by 100."]]},
     {k:"k1",sym:K1,name:"brick conductivity",unit:"W/(m·K)",val:p.k1,why:"",look:"The brick's conductivity."},
-    {k:"L2",sym:L2,name:"foam thickness",unit:"m",val:p.L2/100,why:"In metres.",look:"The foam's thickness in m (÷ 100).",gtraps:[[p.L2,"That's in cm. Divide by 100."]]},
+    {k:"L2",sym:L2,name:"foam thickness",unit:"m",val:p.L2/100,why:"In metres.",look:"The foam's thickness in metres: divide the cm by 100.",gtraps:[[p.L2,"That's in cm. Divide by 100."]]},
     {k:"k2",sym:K2,name:"foam conductivity",unit:"W/(m·K)",val:p.k2,why:"Tiny: foam is a great insulator.",look:"The foam's conductivity."},
     {k:"ti",sym:sb(mi("T"),"in"),name:"inside temperature",unit:"°C",val:p.ti,why:"",look:"The inside temperature."},
     {k:"to",sym:sb(mi("T"),"out"),name:"outside temperature",unit:"°C",val:p.to,why:p.to<0?"Keep the minus sign.":"",look:"The outside temperature, with its sign.",gtraps:p.to<0?[[-p.to,"Keep the minus sign."]]:[]}

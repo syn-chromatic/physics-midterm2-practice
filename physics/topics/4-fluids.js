@@ -8,14 +8,14 @@ const {C,R3,S3,clean,pr,typ,toK,plot,draw}=PHYS;
 const {F,mod,fadeIn,tri,rnd,flow,loopFade,block}=draw;
 
 /* symbols used below */
-const g=C.g,RHO=mi("ρ"),G9=mi("g"),HH=mi("h"),PP=mi("p"),P0=sb(mi("p"),"0"),PG=sb(mi("p"),"gauge"),VV=mi("v"),AA=mi("A"),DD=mi("d"),LL=mi("l"),QV=sb(mi("Q"),"V");
-const RW=sb(mi("ρ"),"water"),RO=sb(mi("ρ"),"oil"),RB=sb(mi("ρ"),"block"),FB=sb(mi("F"),"B"),VS=sb(mi("V"),"sub");
+const g=C.g,RHO=mi("𝒫"),G9=mi("g"),HH=mi("h"),PP=mi("p"),P0=sb(mi("p"),"0"),PG=sb(mi("p"),"gauge"),VV=mi("v"),AA=mi("A"),DD=mi("d"),LL=mi("l"),QV=sb(mi("Q"),"V");
+const RW=sb(mi("𝒫"),"water"),RO=sb(mi("𝒫"),"oil"),RB=sb(mi("𝒫"),"block"),FB=sb(mi("F"),"B"),VS=sb(mi("V"),"sub");
 const V1=sb(mi("v"),"1"),V2=sb(mi("v"),"2"),P1=sb(mi("p"),"1"),P2=sb(mi("p"),"2"),A1=sb(mi("A"),"1"),A2=sb(mi("A"),"2"),D1=sb(mi("d"),"1"),D2=sb(mi("d"),"2");
 const G_GIVEN={k:"g",sym:G9,name:"acceleration due to gravity",unit:"m/s²",val:g,why:"Not in the question: you're expected to know it.",look:"Not in the question: the acceleration due to gravity."};
 const TERMS={
-  gauge:["Gauge pressure","The extra pressure on top of the air's pressure: what a tyre gauge reads. In a liquid it's the pressure from the liquid alone, ρgh."],
+  gauge:["Gauge pressure","The extra pressure on top of the air's pressure: what a tyre gauge reads. In a liquid it's the pressure from the liquid alone, 𝒫gh."],
   abs:["Absolute pressure","The total pressure: the air pressing on the surface plus the liquid's own weight below it."],
-  density:["Density","Mass per cubic metre, ρ (Greek letter rho). Water: 1000 kg/m³."],
+  density:["Density","Mass per cubic metre, 𝒫 (Greek letter rho). Water: 1000 kg/m³."],
   equil:["Static equilibrium","Nothing moves. So at any one height in the same connected liquid, the pressure is the same on both sides."],
   buoy:["Buoyant force","The upward push from a liquid on anything in it. Archimedes: it equals the weight of the liquid pushed out of the way."],
   horiz:["Horizontal pipe","The pipe doesn't go up or down, so the height terms in Bernoulli's equation cancel."]
@@ -39,8 +39,8 @@ PHYS.add("Fluids",[
   ],
   find:[{sym:PG,name:"gauge pressure",unit:"kPa",why:"Part (a)."},{sym:PP,name:"absolute pressure",unit:"kPa",why:"Part (b)."},{sym:`${PP}/${P0}`,name:"ratio to air pressure",unit:"",why:"Part (c). No unit."}],
   parts:[
-    {id:"pg",label:"(a) Gauge pressure",sym:PG,unit:"kPa",ans:(p,c)=>c.pg,traps:(p,c)=>clean([[c.pg*1000,"That's in pascals. The box wants kPa: divide by 1000."],[c.rho*p.h/1000,"You forgot g: p = ρgh."],[c.pa,"That's the absolute pressure (with the air). Gauge pressure is the water alone, ρgh."]],c.pg)},
-    {id:"pa",label:"(b) Absolute pressure",sym:PP,unit:"kPa",ans:(p,c)=>c.pa,traps:(p,c)=>clean([[c.pg,"That's the water alone. Add the air pressure on the surface: p = p₀ + ρgh."],[c.pa*1000,"That's in pascals. The box wants kPa."],[C.p0/1000+c.pg*1000,"Add kPa to kPa: ρgh is "+fmt(c.pg)+" kPa, not "+fmt(c.pg*1000)+"."]],c.pa)},
+    {id:"pg",label:"(a) Gauge pressure",sym:PG,unit:"kPa",ans:(p,c)=>c.pg,traps:(p,c)=>clean([[c.pg*1000,"That's in pascals. The box wants kPa: divide by 1000."],[c.rho*p.h/1000,"You forgot g: p = 𝒫gh."],[c.pa,"That's the absolute pressure (with the air). Gauge pressure is the water alone, 𝒫gh."]],c.pg)},
+    {id:"pa",label:"(b) Absolute pressure",sym:PP,unit:"kPa",ans:(p,c)=>c.pa,traps:(p,c)=>clean([[c.pg,"That's the water alone. Add the air pressure on the surface: p = p₀ + 𝒫gh."],[c.pa*1000,"That's in pascals. The box wants kPa."],[C.p0/1000+c.pg*1000,"Add kPa to kPa: 𝒫gh is "+fmt(c.pg)+" kPa, not "+fmt(c.pg*1000)+"."]],c.pa)},
     {id:"r",label:"(c) Times the surface air pressure",sym:`${PP}/${P0}`,unit:"",ans:(p,c)=>c.ratio,traps:(p,c)=>clean([[c.pg/(C.p0/1000),"Use the absolute pressure from (b), with the air included."],[1/c.ratio,"Upside down: divide the diver's pressure by the air pressure."]],c.ratio)}
   ],
   idea:()=>`<p>A liquid presses down with its own weight. The deeper you go, the more water is above you, so the pressure grows steadily with depth: it depends on the density, g and the depth.</p>
@@ -48,7 +48,7 @@ PHYS.add("Fluids",[
     <ul class="plain"><li><b>Gauge pressure</b> = the water alone.</li><li><b>Absolute pressure</b> = air pressure + the water.</li></ul>
     <p class="small">Try it now. The next hint gives you the formulas.</p>`,
   formula:()=>EQ(`${PG}${OP("=")}${RHO}${G9}${HH}${AND}${PP}${OP("=")}${P0}${OP("+")}${RHO}${G9}${HH}`)+
-    legend([[RHO,"density of the liquid","kg/m³"],[HH,"depth below the surface","m"],[P0,"air pressure at the surface","Pa"],[PP,"absolute pressure","Pa"]],"ρgh comes out in pascals. 1 kPa = 1000 Pa. Rule of thumb: every 10 m of water adds about one atmosphere."),
+    legend([[RHO,"density of the liquid","kg/m³"],[HH,"depth below the surface","m"],[P0,"air pressure at the surface","Pa"],[PP,"absolute pressure","Pa"]],"𝒫gh comes out in pascals. 1 kPa = 1000 Pa. Rule of thumb: every 10 m of water adds about one atmosphere."),
   plug:(p,c)=>EQ(`${PG}${OP("=")}${c.rho}${OP("×")}9.8${OP("×")}${p.h}`)+EQ(`${PP}${OP("=")}101${OP(" ")}300${OP("+")}${PG}`)+calcTip(`${c.rho}*9.8*${p.h}/1000`," That gives the gauge pressure in kPa."),
   solution:(p,c)=>steps([
       ["(a) The water's own pressure",CALC(`${PG} = ${c.rho} × 9.8 × ${p.h} = ${fmt(c.pg*1000)} Pa = <b>${fmt(c.pg)} kPa</b>`)],
@@ -56,9 +56,9 @@ PHYS.add("Fluids",[
       ["(c) Compare",CALC(`${fmt(c.pa)} ÷ 101.3 = <b>${fmt(c.ratio)}</b>`)]
     ])+checkline(`Rule of thumb: each 10 m of water adds about 100 kPa, one atmosphere. ${p.h} m adds about ${fmt(p.h/10)} atmospheres ✓`)+
     finalAns(`${PG} = ${fmt(c.pg)} kPa, &nbsp;${PP} = ${fmt(c.pa)} kPa, &nbsp;${fmt(c.ratio)} × the air pressure`),
-  sheet:[{name:"Pressure in a liquid",eq:`${PP}${OP("=")}${P0}${OP("+")}${RHO}${G9}${HH}`,note:"Gauge pressure is the ρgh part alone."}],
+  sheet:[{name:"Pressure in a liquid",eq:`${PP}${OP("=")}${P0}${OP("+")}${RHO}${G9}${HH}`,note:"Gauge pressure is the 𝒫gh part alone."}],
   takeEq:()=>`${PP}${OP("=")}${P0}${OP("+")}${RHO}${G9}${HH}`,
-  takeaway:"Pressure grows with depth as ρgh. Gauge pressure is that alone; absolute pressure adds the air on top.",
+  takeaway:"Pressure grows with depth as 𝒫gh. Gauge pressure is that alone; absolute pressure adds the air on top.",
   link:"HW 4, task 2 (the U-tube) is built on this: at the same depth in a still liquid, the pressure is the same. Try “Oil and water in a U-tube” on Medium next.",
   viz:viz.slider((p,c)=>({note:"Drag the depth. The pressure grows in a straight line: every 10 m adds about one atmosphere.",label:"Depth",unit:"m",min:0,max:50,step:1,value:p.h,
     bars:[{label:"Absolute pressure (full bar = at 50 m)",segs:[{cls:"seg-alt",name:"air on the surface",frac:x=>101.3/(101.3+c.rho*g*50/1000)},{cls:"seg-ke",name:"the water",frac:x=>c.rho*g*x/1000/(101.3+c.rho*g*50/1000)}]}],
@@ -87,8 +87,8 @@ PHYS.add("Fluids",[
   find:[{sym:sb(mi("h"),"oil"),name:"height of the oil column",unit:"mm",why:"Part (a). From the boundary up to the top of the oil."},{sym:RO,name:"density of the oil",unit:"kg/m³",why:"Part (b). That's the answer to the homework."},{sym:PG,name:"gauge pressure at the boundary",unit:"Pa",why:"Part (c)."}],
   parts:[
     {id:"ho",label:"(a) Height of the oil column",sym:sb(mi("h"),"oil"),unit:"mm",ans:(p,c)=>c.ho,traps:(p,c)=>clean([[p.l-p.d,"The oil's top is above the water's top, so add: l + d."],[p.l,"That's the water column. The oil reaches d higher: l + d."],[p.d,"That's only the difference in the tops. The oil column runs from the boundary up: l + d."]],c.ho)},
-    {id:"ro",label:"(b) Density of the oil",sym:RO,unit:"kg/m³",ans:(p,c)=>c.ro,traps:(p,c)=>clean([[p.rw*c.ho/p.l,"Upside down. The taller column is the lighter liquid: ρ_oil = ρ_water × l ÷ (l + d)."],[p.rw*p.d/p.l,"Compare the two columns at the boundary level: oil of height l + d balances water of height l."],[p.rw*(p.l-p.d)/p.l,"The oil column is l + d tall, not l − d."]],c.ro)},
-    {id:"pb",label:"(c) Gauge pressure at the boundary",sym:PG,unit:"Pa",ans:(p,c)=>c.pb,traps:(p,c)=>clean([[c.pb/1000,"That's in kPa. The box wants pascals."],[p.rw*g*c.ho/1000,"Use the water column (l) with the water's density, or the oil column (l + d) with the oil's density, not a mix."],[p.rw*p.l/1000,"You forgot g: p = ρgh."],[p.rw*g*p.l,"Convert mm to m first: "+p.l+" mm = "+p.l/1000+" m."]],c.pb)}
+    {id:"ro",label:"(b) Density of the oil",sym:RO,unit:"kg/m³",ans:(p,c)=>c.ro,traps:(p,c)=>clean([[p.rw*c.ho/p.l,"Upside down. The taller column is the lighter liquid: 𝒫_oil = 𝒫_water × l ÷ (l + d)."],[p.rw*p.d/p.l,"Compare the two columns at the boundary level: oil of height l + d balances water of height l."],[p.rw*(p.l-p.d)/p.l,"The oil column is l + d tall, not l − d."]],c.ro)},
+    {id:"pb",label:"(c) Gauge pressure at the boundary",sym:PG,unit:"Pa",ans:(p,c)=>c.pb,traps:(p,c)=>clean([[c.pb/1000,"That's in kPa. The box wants pascals."],[p.rw*g*c.ho/1000,"Use the water column (l) with the water's density, or the oil column (l + d) with the oil's density, not a mix."],[p.rw*p.l/1000,"You forgot g: p = 𝒫gh."],[p.rw*g*p.l,"Convert mm to m first: "+p.l+" mm = "+p.l/1000+" m."]],c.pb)}
   ],
   idea:()=>`<p>The key fact about a still liquid: <b>at the same height, in the same connected liquid, the pressure is the same</b>.</p>
     <p>Look at the level of the boundary (the bottom of the oil). On the oil side, the pressure there comes from the whole oil column above it. On the water side, at that same level, it comes from the water above that level. These two pressures must be equal.</p>
@@ -104,9 +104,9 @@ PHYS.add("Fluids",[
       ["(c) Pressure at the boundary",CALC(`${PG} = ${p.rw} × 9.8 × ${p.l/1000} = <b>${fmt(c.pb)} Pa</b>`)]
     ])+checkline(`From the oil side: ${fmt(c.ro)} × 9.8 × ${fmt(c.ho/1000)} = ${fmt(c.ro*g*c.ho/1000)} Pa, the same ✓. Sense check: the oil is lighter than water, as oils are.`)+
     finalAns(`${sb(mi("h"),"oil")} = ${fmt(c.ho)} mm, &nbsp;${RO} = ${fmt(c.ro)} kg/m³, &nbsp;${PG} = ${fmt(c.pb)} Pa`),
-  sheet:[{name:"U-tube with two liquids",eq:`${sb(mi("ρ"),"1")}${sb(mi("h"),"1")}${OP("=")}${sb(mi("ρ"),"2")}${sb(mi("h"),"2")}`,note:"Heights measured from the boundary level. Same height, same pressure."}],
+  sheet:[{name:"U-tube with two liquids",eq:`${sb(mi("𝒫"),"1")}${sb(mi("h"),"1")}${OP("=")}${sb(mi("𝒫"),"2")}${sb(mi("h"),"2")}`,note:"Heights measured from the boundary level. Same height, same pressure."}],
   takeEq:()=>`${RO}${PAREN(`${LL}${OP("+")}${DD}`)}${OP("=")}${RW}${LL}`,
-  takeaway:"Same level, same pressure. At the boundary level: oil column (l + d) × ρ_oil = water column (l) × ρ_water.",
+  takeaway:"Same level, same pressure. At the boundary level: oil column (l + d) × 𝒫_oil = water column (l) × 𝒫_water.",
   link:"This is HW 4, task 2 (997.05 kg/m³, d = 11.8 mm, l = 135 mm). The first numbers on this page are exactly those.",
   viz:viz.slider((p,c)=>({note:"Drag the oil's density. A lighter oil needs a taller column to balance the same water, so its top sits higher above the water's top.",label:"Density of the oil",unit:"kg/m³",min:600,max:990,step:5,value:Math.round(c.ro/5)*5,
     bars:[{label:"How far the oil sticks up above the water, d (full bar = 100 mm)",segs:[{cls:"seg-heat",frac:x=>p.l*(p.rw/x-1)/100}]}],
@@ -132,31 +132,31 @@ PHYS.add("Fluids",[
   given:p=>[
     {k:"d1",sym:D1,name:"diameter of the wide part",unit:"cm",val:p.d1,why:"Only the ratio of the diameters matters for the speed, so cm are fine there.",look:"The first diameter."},
     {k:"v1",sym:V1,name:"speed in the wide part",unit:"m/s",val:p.v1,why:"",look:"The speed in m/s."},
-    {k:"p1",sym:P1,name:"pressure in the wide part",unit:"kPa",val:p.p1,why:"Keep kPa and convert the ½ρv² term to kPa too.",look:"The pressure in kPa."},
+    {k:"p1",sym:P1,name:"pressure in the wide part",unit:"kPa",val:p.p1,why:"Keep kPa and convert the ½𝒫v² term to kPa too.",look:"The pressure in kPa."},
     {k:"d2",sym:D2,name:"diameter of the narrow part",unit:"cm",val:p.d2,why:"",look:"The second diameter."},
     {k:"rho",sym:RHO,name:"density of water",unit:"kg/m³",val:1000,why:"Not in the question: you're expected to know it.",look:"Not in the question: the density of water."}
   ],
   find:[{sym:V2,name:"speed in the narrow part",unit:"m/s",why:"Part (a)."},{sym:P2,name:"pressure in the narrow part",unit:"kPa",why:"Part (b)."},{sym:QV,name:"volume flow rate",unit:"L/s",why:"Part (c). 1 m³ = 1000 L."}],
   parts:[
     {id:"v2",label:"(a) Speed in the narrow part",sym:V2,unit:"m/s",ans:(p,c)=>c.v2,traps:(p,c)=>clean([[p.v1*p.d1/p.d2,"The area goes with the diameter squared: v₂ = v₁ × (d₁ ÷ d₂)²."],[p.v1*(p.d2/p.d1)**2,"Upside down. The water speeds up where the pipe is narrow: v₂ = v₁ × (d₁ ÷ d₂)²."],[p.v1,"The same amount of water has to get through a smaller opening each second, so it speeds up."]],c.v2)},
-    {id:"p2",label:"(b) Pressure in the narrow part",sym:P2,unit:"kPa",ans:(p,c)=>c.p2,traps:(p,c)=>clean([[p.p1+0.5*C.rhow*(c.v2**2-p.v1**2)/1000,"Faster water has lower pressure: subtract ½ρ(v₂² − v₁²)."],[p.p1-0.5*C.rhow*c.v2**2/1000,"Subtract the difference of the squares, ½ρ(v₂² − v₁²), not just ½ρv₂²."],[p.p1-C.rhow*(c.v2**2-p.v1**2)/1000,"Don't forget the ½ in ½ρv²."],[p.p1*1000-0.5*C.rhow*(c.v2**2-p.v1**2),"That's in pascals. The box wants kPa."],[p.p1-0.5*C.rhow*(c.v2-p.v1)**2/1000,"Square each speed first, then subtract: v₂² − v₁², not (v₂ − v₁)²."]],c.p2)},
+    {id:"p2",label:"(b) Pressure in the narrow part",sym:P2,unit:"kPa",ans:(p,c)=>c.p2,traps:(p,c)=>clean([[p.p1+0.5*C.rhow*(c.v2**2-p.v1**2)/1000,"Faster water has lower pressure: subtract ½𝒫(v₂² − v₁²)."],[p.p1-0.5*C.rhow*c.v2**2/1000,"Subtract the difference of the squares, ½𝒫(v₂² − v₁²), not just ½𝒫v₂²."],[p.p1-C.rhow*(c.v2**2-p.v1**2)/1000,"Don't forget the ½ in ½𝒫v²."],[p.p1*1000-0.5*C.rhow*(c.v2**2-p.v1**2),"That's in pascals. The box wants kPa."],[p.p1-0.5*C.rhow*(c.v2-p.v1)**2/1000,"Square each speed first, then subtract: v₂² − v₁², not (v₂ − v₁)²."]],c.p2)},
     {id:"Q",label:"(c) Litres per second",sym:QV,unit:"L/s",ans:(p,c)=>c.Q,traps:(p,c)=>clean([[c.Q/1000,"That's in m³/s. Multiply by 1000 for litres."],[4*c.Q,"Use the radius in A = πr², which is half the diameter."],[Math.PI*(p.d1/2)**2*p.v1,"Convert the diameter to metres first: "+p.d1+" cm = "+p.d1/100+" m."]],c.Q)}
   ],
   idea:()=>`<p>Two ideas, one for the speed and one for the pressure:</p>
     <ul class="plain"><li><b>Continuity:</b> water doesn't pile up or vanish, so every second the same volume passes through the wide part and the narrow part. Volume per second = area × speed, so where the pipe is narrow the water must move faster. Area goes with the diameter squared.</li>
-    <li><b>Bernoulli:</b> along a horizontal pipe, pressure + ½ρv² stays the same. So where the water is faster, its pressure is lower.</li></ul>
+    <li><b>Bernoulli:</b> along a horizontal pipe, pressure + ½𝒫v² stays the same. So where the water is faster, its pressure is lower.</li></ul>
     <p>(c) Volume per second = area × speed, in m³/s. Then change to litres.</p>
     <p class="small">Try it now. The next hint gives you the formulas.</p>`,
   formula:()=>EQ(`${A1}${V1}${OP("=")}${A2}${V2}${IMPLIES}${V2}${OP("=")}${V1}${PAREN(FR(D1,D2))}<sup>2</sup>`)+EQ(`${P1}${OP("+")}${HALF}${RHO}${sq2(V1)}${OP("=")}${P2}${OP("+")}${HALF}${RHO}${sq2(V2)}`)+EQ(`${QV}${OP("=")}${A1}${V1}${AND}${AA}${OP("=")}${PI}${PAREN(FR(DD,"2"))}<sup>2</sup>`)+
-    legend([[AA,"area of the pipe's cross-section","m²"],[VV,"speed of the water","m/s"],[PP,"pressure","Pa"],[RHO,"density of water, 1000","kg/m³"],[QV,"volume flow rate","m³/s"]],"½ρv² comes out in Pa: divide by 1000 to subtract it from kPa. 1 m³ = 1000 L."),
+    legend([[AA,"area of the pipe's cross-section","m²"],[VV,"speed of the water","m/s"],[PP,"pressure","Pa"],[RHO,"density of water, 1000","kg/m³"],[QV,"volume flow rate","m³/s"]],"½𝒫v² comes out in Pa: divide by 1000 to subtract it from kPa. 1 m³ = 1000 L."),
   plug:(p,c)=>EQ(`${V2}${OP("=")}${p.v1}${OP("×")}${PAREN(FR(p.d1,p.d2))}<sup>2</sup>`)+EQ(`${P2}${OP("=")}${p.p1}${OP("−")}${FR(`½${OP("×")}1000${OP("×")}(${sq2(V2)}${OP("−")}${sq2(p.v1)})`,"1000")}`)+EQ(`${QV}${OP("=")}${PI}${OP("×")}${p.d1/200}<sup>2</sup>${OP("×")}${p.v1}`)+calcTip(`${p.v1}*(${p.d1}/${p.d2})^2`),
   solution:(p,c)=>steps([
       ["(a) Continuity",CALC(`${V2} = ${p.v1} × (${p.d1} ÷ ${p.d2})² = ${p.v1} × ${fmt((p.d1/p.d2)**2)} = <b>${fmt(c.v2)} m/s</b>`)],
-      ["(b) Bernoulli, horizontal pipe",CALC(`½ρ(v₂² − v₁²) = ½ × 1000 × (${fmt(c.v2)}² − ${p.v1}²) = ${fmt(0.5*C.rhow*(c.v2**2-p.v1**2))} Pa = ${fmt(0.5*(c.v2**2-p.v1**2))} kPa`)+CALC(`${P2} = ${p.p1} − ${fmt(0.5*(c.v2**2-p.v1**2))} = <b>${fmt(c.p2)} kPa</b>`)],
+      ["(b) Bernoulli, horizontal pipe",CALC(`½𝒫(v₂² − v₁²) = ½ × 1000 × (${fmt(c.v2)}² − ${p.v1}²) = ${fmt(0.5*C.rhow*(c.v2**2-p.v1**2))} Pa = ${fmt(0.5*(c.v2**2-p.v1**2))} kPa`)+CALC(`${P2} = ${p.p1} − ${fmt(0.5*(c.v2**2-p.v1**2))} = <b>${fmt(c.p2)} kPa</b>`)],
       ["(c) Volume per second",CALC(`${QV} = π × ${p.d1/200}² × ${p.v1} = ${fmt(c.Q/1000)} m³/s = <b>${fmt(c.Q)} L/s</b>`)]
     ])+checkline(`Through the narrow part: π × ${p.d2/200}² × ${fmt(c.v2)} = ${fmt(Math.PI*(p.d2/200)**2*c.v2*1000)} L/s, the same flow ✓`)+
     finalAns(`${V2} = ${fmt(c.v2)} m/s, &nbsp;${P2} = ${fmt(c.p2)} kPa, &nbsp;${QV} = ${fmt(c.Q)} L/s`),
-  sheet:[{name:"Continuity",eq:`${A1}${V1}${OP("=")}${A2}${V2}`,note:"Narrower pipe, faster flow. Area ∝ diameter²."},{name:"Bernoulli (horizontal)",eq:`${PP}${OP("+")}${HALF}${RHO}${sq2(VV)}${OP("=")}const`,note:"Add ρgh too if the height changes. Faster flow, lower pressure."}],
+  sheet:[{name:"Continuity",eq:`${A1}${V1}${OP("=")}${A2}${V2}`,note:"Narrower pipe, faster flow. A ∝ d²."},{name:"Bernoulli (horizontal)",eq:`${PP}${OP("+")}${HALF}${RHO}${sq2(VV)}${OP("=")}const`,note:"Add 𝒫gh too if the height changes. Faster flow, lower pressure."}],
   takeEq:()=>`${A1}${V1}${OP("=")}${A2}${V2},${OP("")}${P1}${OP("+")}${HALF}${RHO}${sq2(V1)}${OP("=")}${P2}${OP("+")}${HALF}${RHO}${sq2(V2)}`,
   takeaway:"Continuity: A₁v₁ = A₂v₂, so narrower means faster (diameter squared). Bernoulli: faster flow means lower pressure.",
   link:"Continuity and Bernoulli's equation are in the same textbook chapter as the U-tube in HW 4, task 2, and they're common exam questions.",
@@ -189,18 +189,18 @@ PHYS.add("Fluids",[
   ],
   find:[{sym:`${VS}/${mi("V")}`,name:"percentage under water",unit:"%",why:"Part (a)."},{sym:FB,name:"buoyant force",unit:"N",why:"Part (b)."},{sym:HH,name:"depth of the bottom",unit:"cm",why:"Part (c)."},{sym:up("Δ")+mi("m"),name:"extra mass to sink it",unit:"kg",why:"Part (d)."}],
   parts:[
-    {id:"pct",label:"(a) Percentage under water",sym:`${VS}/${mi("V")}`,unit:"%",ans:(p,c)=>c.pct,traps:(p,c)=>clean([[100-c.pct,"That's the part above the water. Under water is ρ_block ÷ ρ_water."],[c.frac,"Give it as a percentage: multiply by 100."],[100*c.rl/p.rb,"Upside down: fraction under water = ρ_block ÷ ρ_water."]],c.pct)},
+    {id:"pct",label:"(a) Percentage under water",sym:`${VS}/${mi("V")}`,unit:"%",ans:(p,c)=>c.pct,traps:(p,c)=>clean([[100-c.pct,"That's the part above the water. Under water is 𝒫_block ÷ 𝒫_water."],[c.frac,"Give it as a percentage: multiply by 100."],[100*c.rl/p.rb,"Upside down: fraction under water = 𝒫_block ÷ 𝒫_water."]],c.pct)},
     {id:"FB",label:"(b) Buoyant force",sym:FB,unit:"N",ans:(p,c)=>c.FB,traps:(p,c)=>clean([[c.rl*c.V*g,"That would be the force if it were completely under water. It only sinks until the push equals its weight: F_B = mg."],[p.rb*c.V,"That's the mass in kg. Force = mass × g."],[p.rb*p.a**3*g,"Convert cm to m before cubing."]],c.FB)},
     {id:"h",label:"(c) Depth of the bottom",sym:HH,unit:"cm",ans:(p,c)=>c.depth,traps:(p,c)=>clean([[p.a-c.depth,"That's the part sticking out. The bottom is (fraction under water) × side below the surface."],[c.depth/100,"That's in metres. The question asks for cm."]],c.depth)},
-    {id:"dm",label:"(d) Extra mass to sink it",sym:up("Δ")+mi("m"),unit:"kg",ans:(p,c)=>c.dm,traps:(p,c)=>clean([[c.rl*c.V,"That's the mass of water the whole cube pushes away. Subtract the cube's own mass: it already helps."],[p.rb*c.V,"That's the cube's own mass. The extra mass makes up the difference: (ρ_water − ρ_block)V."],[(c.rl-p.rb)*c.V*g,"That's a force in N. The question asks for a mass in kg."]],c.dm)}
+    {id:"dm",label:"(d) Extra mass to sink it",sym:up("Δ")+mi("m"),unit:"kg",ans:(p,c)=>c.dm,traps:(p,c)=>clean([[c.rl*c.V,"That's the mass of water the whole cube pushes away. Subtract the cube's own mass: it already helps."],[p.rb*c.V,"That's the cube's own mass. The extra mass makes up the difference: (𝒫_water − 𝒫_block)V."],[(c.rl-p.rb)*c.V*g,"That's a force in N. The question asks for a mass in kg."]],c.dm)}
   ],
   idea:()=>`<p><b>Archimedes:</b> a liquid pushes up on anything in it with a force equal to the weight of the liquid that's been pushed aside.</p>
     <p>A floating block sinks until that push equals its own weight. So:</p>
-    <ul class="plain"><li>(b) Buoyant force = the block's weight, mg.</li><li>(a) The weight of the water pushed aside equals the block's weight. That happens when the fraction under water = ρ_block ÷ ρ_water.</li>
+    <ul class="plain"><li>(b) Buoyant force = the block's weight, mg.</li><li>(a) The weight of the water pushed aside equals the block's weight. That happens when the fraction under water = 𝒫_block ÷ 𝒫_water.</li>
     <li>(c) For a cube floating flat, that fraction of its height is under water.</li><li>(d) To push it fully under, the total weight on the water must equal the weight of water the <i>whole</i> cube displaces.</li></ul>
     <p class="small">Try it now. The next hint gives you the formulas.</p>`,
   formula:()=>EQ(`${FB}${OP("=")}${RW}${VS}${G9}${OP("=")}${mi("m")}${G9}${IMPLIES}${FR(VS,mi("V"))}${OP("=")}${FR(RB,RW)}`)+EQ(`${up("Δ")}${mi("m")}${OP("=")}${PAREN(`${RW}${OP("−")}${RB}`)}${mi("V")}${AND}${mi("V")}${OP("=")}${mi("a")}<sup>3</sup>`)+
-    legend([[FB,"buoyant force","N"],[VS,"volume under water","m³"],[mi("V"),"whole volume of the cube, a³","m³"],[RB,"density of the block","kg/m³"]],"The block's mass is m = ρ_block × V."),
+    legend([[FB,"buoyant force","N"],[VS,"volume under water","m³"],[mi("V"),"whole volume of the cube, a³","m³"],[RB,"density of the block","kg/m³"]],"The block's mass is m = 𝒫_block × V."),
   plug:(p,c)=>EQ(`${mi("V")}${OP("=")}${p.a/100}<sup>3</sup>${AND}${FR(VS,mi("V"))}${OP("=")}${FR(p.rb,c.rl)}`)+EQ(`${FB}${OP("=")}${p.rb}${OP("×")}${mi("V")}${OP("×")}9.8${AND}${up("Δ")}${mi("m")}${OP("=")}(${c.rl}${OP("−")}${p.rb})${OP("×")}${mi("V")}`)+calcTip(`${p.rb}*${p.a/100}^3*9.8`," That's the buoyant force."),
   solution:(p,c)=>steps([
       ["Volume and mass of the cube",CALC(`V = ${p.a/100}³ = ${fmt(c.V)} m³, &nbsp;m = ${p.rb} × ${fmt(c.V)} = ${fmt(p.rb*c.V)} kg`)],
@@ -210,9 +210,9 @@ PHYS.add("Fluids",[
       ["(d) Sinking it completely",CALC(`${up("Δ")}m = (${c.rl} − ${p.rb}) × ${fmt(c.V)} = <b>${fmt(c.dm)} kg</b>`)]
     ])+checkline(`Check (b) with Archimedes: water pushed aside = ${fmt(c.frac)} × ${fmt(c.V)} m³, weighing ${c.rl} × ${fmt(c.frac*c.V)} × 9.8 = ${fmt(c.rl*c.frac*c.V*g)} N ✓`)+
     finalAns(`${fmt(c.pct)} % under, &nbsp;${FB} = ${fmt(c.FB)} N, &nbsp;${HH} = ${fmt(c.depth)} cm, &nbsp;${up("Δ")}m = ${fmt(c.dm)} kg`),
-  sheet:[{name:"Archimedes' principle",eq:`${FB}${OP("=")}${sb(mi("ρ"),"liquid")}${VS}${G9}`,note:"Equal to the weight of liquid pushed aside."},{name:"Floating",eq:`${FR(VS,mi("V"))}${OP("=")}${FR(RB,RW)}`,note:"Fraction under water = density ratio."}],
+  sheet:[{name:"Archimedes' principle",eq:`${FB}${OP("=")}${sb(mi("𝒫"),"liquid")}${VS}${G9}`,note:"Equal to the weight of liquid pushed aside."},{name:"Floating",eq:`${FR(VS,mi("V"))}${OP("=")}${FR(RB,RW)}`,note:"Fraction under water = density ratio."}],
   takeEq:()=>`${FR(VS,mi("V"))}${OP("=")}${FR(RB,RW)}`,
-  takeaway:"Floating: buoyant force = weight, so the fraction under water = ρ_block ÷ ρ_liquid. To sink it fully, add (ρ_liquid − ρ_block)V of mass.",
+  takeaway:"Floating: buoyant force = weight, so the fraction under water = 𝒫_block ÷ 𝒫_liquid. To sink it fully, add (𝒫_liquid − 𝒫_block)V of mass.",
   link:"Archimedes' principle is in the same textbook chapter as HW 4, task 2. It's the classic follow-up to pressure in a liquid.",
   viz:viz.slider((p,c)=>({note:"Drag the density of the block. A denser block sits lower, and at 1000 kg/m³ (the water's own density) it's fully under.",label:"Density of the block",unit:"kg/m³",min:100,max:c.rl,step:10,value:p.rb,
     bars:[{label:"Part under water",segs:[{cls:"seg-ke",frac:x=>x/c.rl}]}],

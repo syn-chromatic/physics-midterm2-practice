@@ -16,7 +16,7 @@ const ex=x=>`${EE}<sup>${x}</sup>`;
 const TERMS={
   iso:["Isothermal atmosphere","A simple model of the air where the temperature is the same at every height. Real air gets colder as you go up, but this model is close enough for a first estimate."],
   baro:["Barometric formula","How air pressure falls with height: p = p₀e^(−Mgh/RT). It drops by the same fraction for every extra metre you climb."],
-  boltz:["Boltzmann distribution","In a gas at temperature T, the number of molecules with extra energy E is smaller by a factor e^(−E/kT). In gravity, E = m₀gh, so heavier molecules thin out faster with height."]
+  boltz:["Boltzmann distribution","In a gas at temperature T, the number of molecules with extra energy E_p is smaller by a factor e^(−E_p/kT). In gravity, E_p = m₀gh, so heavier molecules thin out faster with height."]
 };
 const R_GIVEN={k:"R",sym:RR,name:"gas constant",unit:"J/(mol·K)",val:C.R,why:"Not in the question: a constant you're expected to know.",look:"Not in the question: the gas constant."};
 const G_GIVEN={k:"g",sym:G9,name:"acceleration due to gravity",unit:"m/s²",val:g,why:"Not in the question: you're expected to know it.",look:"Not in the question: g."};
@@ -91,9 +91,9 @@ PHYS.add("Boltzmann & barometric formula",[
     {id:"h",label:"(a) Height where the pressure halves",sym:H12,unit:"m",ans:(p,c)=>c.h,traps:(p,c)=>clean([[C.R*p.T/(MAIR*g),"That's where it falls by a factor of e. For half, multiply by ln 2."],[C.R*p.T*Math.log10(2)/(MAIR*g),"Use ln 2 (natural log), not log 2."],[C.R*p.T/(MAIR*g)/2,"It's ln 2 × RT/(Mg), not half of RT/(Mg)."],[C.R*p.T*Math.log(2)/(c.Mg*g),"Use the molar mass of air for the air pressure."]],c.h)},
     {id:"pct",label:p=>`(b) ${GASES[p.gas][0][0].toUpperCase()+GASES[p.gas][0].slice(1)} left, as a percentage`,sym:`${NN}/${N0}`,unit:"%",ans:(p,c)=>c.pct,traps:(p,c)=>clean([[50,"That's for air as a whole. "+GASES[p.gas][0][0].toUpperCase()+GASES[p.gas][0].slice(1)+" has its own molar mass, so its own exponent: e^(−M_gas·g·h/RT)."],[c.f,"Give it as a percentage: × 100."],[100*Math.exp(-p.T*0+(-MAIR*g*c.h/(C.R*p.T))*(MAIR/c.Mg)),"Upside down: heavier molecules thin out faster, so the mass ratio goes on top."]],c.pct)},
     {id:"E",label:"(c) Potential energy of one molecule",sym:sb(mi("E"),"p"),unit:"J",ans:(p,c)=>c.E,traps:(p,c)=>clean([[c.Mg*g*c.h,"That's for a whole mole. For one molecule, divide by N_A."],[GASES[p.gas][1]*g*c.h/C.NA,"The molar mass must be in kg/mol."]],c.E)},
-    {id:"r",label:"(d) Potential energy in units of kT",sym:`${sb(mi("E"),"p")}/${KB}${TT}`,unit:"",ans:(p,c)=>c.ratio,traps:(p,c)=>clean([[1/c.ratio,"Upside down: E ÷ kT."],[Math.exp(-c.ratio),"That's e^(−E/kT), the fraction left. Part (d) asks for E ÷ kT itself."]],c.ratio)}
+    {id:"r",label:"(d) Potential energy in units of kT",sym:`${sb(mi("E"),"p")}/${KB}${TT}`,unit:"",ans:(p,c)=>c.ratio,traps:(p,c)=>clean([[1/c.ratio,"Upside down: E_p ÷ kT."],[Math.exp(-c.ratio),"That's e^(−E_p/kT), the fraction left. Part (d) asks for E_p ÷ kT itself."]],c.ratio)}
   ],
-  idea:p=>`<p>The <b>Boltzmann distribution</b>: in a gas at temperature T, places where a molecule has extra energy E hold fewer molecules, by a factor e^(−E/kT).</p>
+  idea:p=>`<p>The <b>Boltzmann distribution</b>: in a gas at temperature T, places where a molecule has extra energy E_p hold fewer molecules, by a factor e^(−E_p/kT).</p>
     <p>In gravity, a molecule at height h has extra energy m₀gh. So the number per m³ falls as e^(−m₀gh/kT) = e^(−Mgh/RT). That's the barometric formula, and it works <b>for each gas separately</b>, with its own M.</p>
     <ul class="plain"><li>(a) For the whole air, set e^(−M_air·gh/RT) = ½ and solve for h (take ln of both sides).</li><li>(b) Put that h into ${GASES[p.gas][0]}'s own formula. ${GASES[p.gas][1]>29?"It's heavier than average air, so less than half is left.":"It's lighter than average air, so more than half is left."}</li>
     <li>(c) m₀ = M ÷ N_A. (d) Divide by kT: that's exactly the number in the exponent.</li></ul>
@@ -108,10 +108,10 @@ PHYS.add("Boltzmann & barometric formula",[
       ["(d) Compare with kT",CALC(`${sb(mi("E"),"p")} ÷ kT = ${fmt(c.E)} ÷ (1.38 × 10⁻²³ × ${p.T}) = <b>${fmt(c.ratio)}</b>`)]
     ])+checkline(`(b) and (d) fit together: e^(−${fmt(c.ratio)}) = ${fmt(c.f)} ✓. A shortcut for (b): the exponent is ln 2 × (M_gas ÷ M_air), so the fraction is (½)^(${GASES[p.gas][1]} ÷ 29) = ${fmt(Math.pow(0.5,GASES[p.gas][1]/29))}.`)+
     finalAns(`${H12} = ${fmt(c.h)} m, &nbsp;${fmt(c.pct)} %, &nbsp;${sb(mi("E"),"p")} = ${fmt(c.E)} J, &nbsp;${fmt(c.ratio)} kT`),
-  sheet:[{name:"Boltzmann distribution in gravity",eq:`${NN}${OP("=")}${N0}${ex(`−${M0}${G9}${HH}/${KB}${TT}`)}`,note:"Each gas thins out with its own mass. e^(−E/kT) in general."},{name:"Half-pressure height",eq:`${H12}${OP("=")}${FR(`${RR}${TT}${OP("·")}ln${OP("")}2`,`${MOL}${G9}`)}`,note:"ln 2 ≈ 0.693."}],
+  sheet:[{name:"Boltzmann distribution in gravity",eq:`${NN}${OP("=")}${N0}${ex(`−${M0}${G9}${HH}/${KB}${TT}`)}`,note:"Each gas thins out with its own mass. e^(−E_p/kT) in general."},{name:"Half-pressure height",eq:`${H12}${OP("=")}${FR(`${RR}${TT}${OP("·")}ln${OP("")}2`,`${MOL}${G9}`)}`,note:"ln 2 ≈ 0.693."}],
   takeEq:()=>`${NN}${OP("=")}${N0}${ex(`−${M0}${G9}${HH}/${KB}${TT}`)}`,
-  takeaway:"Boltzmann: the number of molecules falls as e^(−E/kT). In gravity E = m₀gh, so heavier molecules thin out faster with height.",
-  link:"Your course list: “Boltzmann distribution, the barometric formula”. This connects the two: the barometric formula is the Boltzmann factor with E = m₀gh.",
+  takeaway:"Boltzmann: the number of molecules falls as e^(−E_p/kT). In gravity E_p = m₀gh, so heavier molecules thin out faster with height.",
+  link:"Your course list: “Boltzmann distribution, the barometric formula”. This connects the two: the barometric formula is the Boltzmann factor with E_p = m₀gh.",
   viz:viz.slider((p,c)=>({note:"Drag the height. Helium (light) hardly thins out; carbon dioxide (heavy) thins out fastest. Your gas is the middle bar.",label:"Height",unit:"m",min:0,max:20000,step:200,value:Math.round(c.h/200)*200,
     bars:[{label:"Helium, 4 g/mol",segs:[{cls:"seg-ke",frac:x=>Math.exp(-0.004*g*x/(C.R*p.T))}]},{label:`${GASES[p.gas][0]}, ${GASES[p.gas][1]} g/mol`,segs:[{cls:"seg-heat",frac:x=>Math.exp(-c.Mg*g*x/(C.R*p.T))}]},{label:"Carbon dioxide, 44 g/mol",segs:[{cls:"seg-alt",frac:x=>Math.exp(-0.044*g*x/(C.R*p.T))}]}],
     read:x=>`${GASES[p.gas][0][0].toUpperCase()+GASES[p.gas][0].slice(1)} at ${fmt(x)} m: <b>${fmt(100*Math.exp(-c.Mg*g*x/(C.R*p.T)))} %</b> of its sea-level number`})),

@@ -53,7 +53,7 @@ PHYS.add("Heat & phase changes",[
       ["Temperature change",CALC(`${DT} = ${p.t2} − ${p.t1} = ${c.dT} °C (= ${c.dT} K)`)],
       ["(a) Heat",CALC(`${QQ} = ${p.m} × 4186 × ${c.dT} = <b>${fmt(c.Q)} J</b>`)],
       ["(b) Time = energy ÷ power",CALC(`${TT} = ${fmt(c.Q)} ÷ ${p.P} = <b>${fmt(c.t)} s</b>`)+`<p class="small">That's about ${fmt(c.t/60)} minutes.</p>`]
-    ])+checkline(`Units: kg × J/(kg·K) × K = J, and J ÷ (J/s) = s ✓`)+finalAns(`${QQ} = ${fmt(c.Q)} J, &nbsp;${TT} = ${fmt(c.t)} s`),
+    ])+checkline(`<span class="nf">Units: kg × J/(kg·K) × K = J, and J ÷ (J/s) = s ✓</span>`)+finalAns(`${QQ} = ${fmt(c.Q)} J, &nbsp;${TT} = ${fmt(c.t)} s`),
   sheet:[{name:"Heat to change temperature",eq:`${QQ}${OP("=")}${MM}${CC}${DT}`,note:"Water: c = 4186 J/(kg·K). ΔT in K or °C (same size)."},{name:"Power",eq:`${PP}${OP("=")}${FR(QQ,TT)}`,note:"1 W = 1 J/s."}],
   takeEq:()=>`${QQ}${OP("=")}${MM}${CC}${DT}`,
   takeaway:"Heat = mass × specific heat × temperature change. Time = heat ÷ power.",
@@ -84,7 +84,7 @@ PHYS.add("Heat & phase changes",[
     {k:"ti",sym:sb(mi("T"),"ice"),name:"starting temperature of the ice",unit:"°C",val:p.ti,why:"Below 0 °C, so the ice has to warm up before it can melt. Keep the minus sign.",look:"The temperature of the ice, with its minus sign.",gtraps:[[-p.ti,"Keep the minus sign: the ice starts below 0 °C."]]},
     {k:"tf",sym:TF,name:"final temperature of the water",unit:"°C",val:p.tf,why:"",look:"The temperature at the end."},
     {k:"ci",sym:CI,name:"specific heat of ice",unit:"J/(kg·K)",val:C.cice,why:"Ice warms up more easily than water: about half the heat per kg.",look:"The number for ice in J/(kg·K)."},
-    {k:"L",sym:LF,name:"heat of fusion",unit:"J/kg",val:C.Lf,why:"0.333 MJ/kg = 333 000 J/kg (M means a million).",look:"The heat of fusion is in MJ/kg. Multiply by 1 000 000 to get J/kg.",gtraps:[[0.333,"That's in MJ/kg. Multiply by 1 000 000 to get J/kg."],[333,"That's in kJ/kg. Multiply by 1000 to get J/kg."]]},
+    {k:"L",sym:LF,name:"heat of fusion",unit:"J/kg",val:C.Lf,why:"0.333 MJ/kg = 333 000 J/kg (mega means a million).",look:"The heat of fusion is in MJ/kg. Multiply by 1 000 000 to get J/kg.",gtraps:[[0.333,"That's in MJ/kg. Multiply by 1 000 000 to get J/kg."],[333,"That's in kJ/kg. Multiply by 1000 to get J/kg."]]},
     {k:"cw",sym:CW,name:"specific heat of water",unit:"J/(kg·K)",val:C.cw,why:"4.186 J per gram is 4186 J per kilogram (a kilogram is 1000 grams). A change of 1 °C is the same as 1 K.",look:"The question gives J/(g·°C). Multiply by 1000 to get J/(kg·K).",gtraps:[[4.186,"That's per gram. Multiply by 1000 to get J/(kg·K)."]]}
   ],
   find:p=>[{sym:Q1,name:"heat to warm the ice to 0 °C",unit:"J",why:"Part (a)."},{sym:Q2,name:"heat to melt the ice",unit:"J",why:"Part (b). The temperature stays at 0 °C while it melts."},{sym:Q3,name:`heat to warm the water to ${p.tf} °C`,unit:"J",why:"Part (c)."},{sym:QQ,name:"total heat",unit:"J",why:"Part (d). That's the answer to the question."}],

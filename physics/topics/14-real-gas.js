@@ -35,10 +35,10 @@ PHYS.add("Real gas",[
     {k:"n",sym:NN,name:"amount of gas",unit:"mol",val:p.n,why:"",look:"The number measured in mol."},
     {k:"T",sym:TT,name:"temperature",unit:"K",val:p.T,why:"",look:"The temperature."},
     {k:"a",sym:AA,name:"attraction constant",unit:"Pa·m⁶/mol²",val:VDW[p.g][2],why:"",look:"The constant a."},
-    {k:"b",sym:BB,name:"molecule volume constant",unit:"m³/mol",val:VDW[p.g][3],why:"Type it with e: "+VDW[p.g][3].toExponential().replace("e-","e-")+".",look:"The constant b."},
+    {k:"b",sym:BB,name:"molecule volume constant",unit:"m³/mol",val:VDW[p.g][3],why:"Type it as "+VDW[p.g][3].toExponential().replace("e-","e-")+".",look:"The constant b."},
     {k:"R",sym:RR,name:"gas constant",unit:"J/(mol·K)",val:C.R,why:"Not in the question: a constant you're expected to know.",look:"Not in the question: the gas constant."}
   ],
-  find:[{sym:sb(PP,"ideal"),name:"ideal gas pressure",unit:"MPa",why:"Part (a)."},{sym:sb(PP,"vdW"),name:"van der Waals pressure",unit:"MPa",why:"Part (b)."},{sym:"%",name:"how much too high the ideal law is",unit:"%",why:"Part (c): (ideal − vdW) ÷ vdW."}],
+  find:[{sym:sb(PP,"ideal"),name:"ideal gas pressure",unit:"MPa",why:"Part (a)."},{sym:sb(PP,"vdW"),name:"van der Waals pressure",unit:"MPa",why:"Part (b)."},{sym:"%",name:"how much too high the ideal law is",unit:"%",why:"Part (c): (p_ideal − p_vdW) ÷ p_vdW."}],
   parts:[
     {id:"pi",label:"(a) Ideal gas law",sym:sb(PP,"ideal"),unit:"MPa",ans:(p,c)=>c.pi,traps:(p,c)=>clean([[c.pi*1000,"Convert litres to m³."],[c.pi*1e6,"That's in Pa. Divide by 10⁶ for MPa."]],c.pi)},
     {id:"pv",label:"(b) van der Waals",sym:sb(PP,"vdW"),unit:"MPa",ans:(p,c)=>c.pv,traps:(p,c)=>clean([[c.rep,"Subtract the attraction term an²/V² too."],[c.pi-c.att,"Use V − nb in the first term: the molecules take up some of the space."],[c.rep+c.att,"Subtract the attraction term an²/V², don't add it: attraction lowers the pressure."],[(p.n*C.R*p.T/(c.V-c.b)-c.a/c.V**2)/1e6,"Both corrections scale with n: V − nb, and an²/V²."]],c.pv)},

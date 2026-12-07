@@ -26,7 +26,8 @@ function fmt(x){
 /* ---------- math typesetting helpers ---------- */
 const mi=s=>`<i class="mi">${s}</i>`;
 const up=s=>`<span class="mu">${s}</span>`;
-const sb=(b,s)=>`${b}<sub>${s}</sub>`;
+/* word subscripts (avg, rms, fl, body…) are labels: smaller, upright and set a little lower */
+const sb=(b,s)=>/^[A-Za-z]{2,}$/.test(String(s))?`${b}<sub class="lab">${s}</sub>`:`${b}<sub>${s}</sub>`;
 const ssp=(b,s,p)=>`${b}<span class="ss"><sup>${p}</sup><sub>${s}</sub></span>`;
 const OP=s=>`<span class="op">${s}</span>`;
 const FR=(a,b)=>`<span class="fr"><span class="fr-n">${a}</span><span class="fr-d">${b}</span></span>`;
@@ -42,6 +43,218 @@ const PAREN=x=>`<span class="paren">(</span>${x}<span class="paren">)</span>`;
 const PI=up("π"), OMEGA=mi("ω");
 const V0=sb(mi("v"),"0"), VI=sb(mi("v"),"i"), VF=sb(mi("v"),"f");
 const KE=up("KE"), KEI=sb(up("KE"),"i"), KEF=sb(up("KE"),"f"), DKE=up("Δ")+up("KE");
+
+/* ---------- $…$ math in any text ----------
+   Anything between $ signs in a question's text, hints, feedback or labels is typeset on the page:
+     letters are italic symbols (nRT = n·R·T), numbers upright;  a/b is a fraction;  _1 _{avg} subscripts;
+     ^2 ^{γ-1} powers (also ² ⁴ ⁻¹ and ₁ ₂);  √x √(…) roots;  Δ π upright;  ln log sin cos exp const max min upright.
+   Units stay outside the $…$, as plain text after it.  Example: "$ΔU = (i/2)nRΔT$ for any process".
+   Inside a template literal never start the math with "{" (that would read as ${…}). */
+const TM_WORDS=["const","sin","cos","tan","exp","log","ln","max","min","lim"];
+const TM_UP="Δπ∞";
+const TM_OPS={"=":"=","+":"+","-":"−","−":"−","×":"×","·":"·","≈":"≈","≤":"≤","≥":"≥","<":"&lt;",">":"&gt;","⇒":"⇒","→":"→","≠":"≠","∝":"∝","÷":"÷","⇔":"⇔","±":"±","∓":"∓"};
+const TM_SUP="⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺",TM_SUPN="0123456789−+",TM_SUB="₀₁₂₃₄₅₆₇₈₉",TM_SUBN="0123456789";
+function tm(src){
+  let t=[...String(src).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&nbsp;/g," ").replace(/&amp;/g,"&")],i=0;
+  const peek=()=>t[i];
+  function group(close){                      /* items up to the closing bracket (or the end) */
+    const items=[];
+    while(i<t.length){
+      const ch=t[i];
+      if(close&&ch===close){i++;break;}
+      if(ch===" "||ch===" "||ch===" "){i++;continue;}
+      if(ch==="("){i++;items.push(paren(group(")")));continue;}
+      if(ch==="{"){i++;const g=group("}");items.push({k:"a",h:build(g)});continue;}
+      if(ch==="√"){i++;let inner;
+        if(peek()==="("){i++;inner=build(group(")"));}else if(peek()==="{"){i++;inner=build(group("}"));}else inner=atomHTML();
+        items.push({k:"a",h:SQ(inner)});continue;}
+      if(ch==="_"||TM_SUB.includes(ch)){scriptOn(items,"sub");continue;}
+      if(ch==="^"||TM_SUP.includes(ch)){scriptOn(items,"sup");continue;}
+      if(ch==="/"){i++;items.push({k:"/"});continue;}
+      if(TM_OPS[ch]!==undefined){i++;const prev=items[items.length-1];
+        if((ch==="-"||ch==="−")&&(!prev||prev.k==="op"||prev.k==="/"))items.push({k:"a",h:"−"});
+        else items.push({k:"op",h:OP(TM_OPS[ch])+"<wbr>"});continue;}
+      if(ch===","||ch===";"||ch===":"){i++;items.push({k:"a",h:ch+" "});continue;}
+      items.push({k:"a",h:atomHTML()});
+    }
+    return items;
+  }
+  function atomHTML(){                         /* one number, word, letter or symbol */
+    const ch=t[i];
+    if(/[0-9.]/.test(ch)){let n="";while(i<t.length&&(/[0-9.]/.test(t[i])||t[i]==="\u2009"&&/[0-9]/.test(t[i+1]||"")))n+=t[i++];return n.replace(/\u2009/g,"\u202f");}
+    if(/[A-Za-z]/.test(ch)){
+      for(const w of TM_WORDS){if(t.slice(i,i+w.length).join("")===w&&!/[A-Za-z]/.test(t[i+w.length]||"")){i+=w.length;return "\u2009"+up(w)+(w==="const"?"":"\u2009");}}
+      if(ch==="e"&&t[i+1]==="^"){i++;return up("e");}
+      i++;return mi(ch);}
+    i++;
+    if(TM_UP.includes(ch))return up(ch);
+    if(/[%°′″…!|]/.test(ch))return ch;
+    return mi(ch);
+  }
+  function scriptOn(items,kind){                /* attach _x, ^x, ₁ or ² to the item before it */
+    let h,lab=false;const ch=t[i];
+    if(kind==="sub"&&TM_SUB.includes(ch)){h="";while(i<t.length&&TM_SUB.includes(t[i]))h+=TM_SUBN[TM_SUB.indexOf(t[i++])];}
+    else if(kind==="sup"&&TM_SUP.includes(ch)){h="";while(i<t.length&&TM_SUP.includes(t[i]))h+=TM_SUPN[TM_SUP.indexOf(t[i++])];}
+    else{i++;
+      if(kind==="sup"&&peek()==="("){i++;let depth=1,raw="";
+        while(i<t.length){if(t[i]==="(")depth++;if(t[i]===")"&&--depth===0){i++;break;}raw+=t[i++];}
+        h=inner(raw,true);}
+      else if(peek()==="{"){i++;let depth=1,raw="";
+        while(i<t.length){if(t[i]==="{")depth++;if(t[i]==="}"&&--depth===0){i++;break;}raw+=t[i++];}
+        if(kind==="sub"&&/^[A-Za-z]{2,}$/.test(raw)){h=raw;lab=true;}
+        else if(kind==="sub"&&/^[A-Za-z0-9,]+$/.test(raw))h=raw;
+        else h=inner(raw,kind==="sup");}
+      else if(kind==="sup"&&(peek()==="-"||peek()==="−")){i++;let n="−";while(i<t.length&&/[0-9.]/.test(t[i]))n+=t[i++];h=n;}
+      else if(/[0-9]/.test(peek()||"")){let n="";while(i<t.length&&/[0-9]/.test(t[i]))n+=t[i++];h=n;}
+      else h=kind==="sub"?t[i++]:atomHTML();}
+    const prev=items.length?items.pop():{k:"a",h:""};
+    const base=kind==="sup"&&prev.pk?prev.pk:prev.h;  /* a bracketed fraction keeps its brackets under a power */
+    items.push({k:"a",h:base+(kind==="sub"?`<sub${lab?' class="lab"':""}>${h}</sub>`:`<sup>${h}</sup>`)});
+  }
+  function inner(raw,flat){                     /* typeset a {…} script on its own; in a power, a/b stays a slash */
+    const st=t,si=i;t=[...raw];i=0;let g=group(null);t=st;i=si;
+    if(flat)g=g.map(x=>x.k==="/"?{k:"a",h:"/"}:x);
+    return build(g);
+  }
+  function paren(g){const inside=build(g),withP=PAREN(inside);
+    const pureFraction=g.filter(x=>x.k==="/").length===1&&!g.some(x=>x.k==="op");
+    return pureFraction?{k:"a",h:inside,pk:withP}:{k:"a",h:withP,inside};}
+  function build(items){                       /* a / b  becomes a fraction: everything multiplied together on each side goes with it */
+    const out=[],side=a=>a.length===1&&a[0].inside!==undefined?a[0].inside:a.map(x=>x.h).join("");
+    for(let j=0;j<items.length;j++){
+      const it=items[j];
+      if(it.k==="/"){
+        const L=[];while(out.length&&out[out.length-1].k==="a")L.unshift(out.pop());
+        const R=[];while(j+1<items.length&&items[j+1].k==="a")R.push(items[++j]);
+        if(!L.length||!R.length){out.push(...L,{k:"a",h:"/"},...R);continue;}
+        out.push({k:"a",h:FR(side(L),side(R))});
+      }
+      else out.push(it);
+    }
+    return out.map(x=>x.h).join("");
+  }
+  const short=String(src).length<=32,body=stackScripts(build(group(null)));
+  return `<span class="tm${short?" tm-s":""}">${short?body.replace(/<wbr>/g,""):body}</span>`;
+}
+const stackScripts=h=>String(h).replace(/<sub( class="lab")?>([^<]*)<\/sub><sup>([^<]*)<\/sup>/g,(m,c,a,b)=>`<span class="ss"><sup>${b}</sup><sub${c||""}>${a}</sub></span>`);
+/* typeset every $…$ in a piece of HTML (tags themselves are left alone) */
+const TEX=html=>String(html==null?"":html).replace(/\$((?:[^$<\n]|<(?![A-Za-z\/!]))+)\$/g,(m,x)=>{try{return tm(x);}catch(e){return x;}});
+
+/* ---------- plain maths in text is typeset automatically ----------
+   After a piece of the page is drawn, every stretch of plain text that is maths (like "Q = mL", "(i/2)nRT",
+   "N_A", "6.022 × 10²³") is turned into proper symbols with tm(). Units after a number stay plain text.
+   To keep a bit of text exactly as written, put it in <span class="nf">…</span>. */
+const AM_UNITS=new Set(["kPa","MPa","Pa","kJ","MJ","J","kW","kWh","W","mol","kg","g","km","cm","mm","m","mL","L","s","h","K","N","Hz","atm","mmHg","min","nm","cal"]);
+const AM_ONE_UNIT=new Set(["J","W","K","N","L","m","s","g","h","mL","min","cal"]);          /* single letters that are units only next to a number or another unit */
+const AM_ANCHOR=new Set(["J","W","K","N","Pa","kPa","MPa","kg","mol","kJ","MJ","°C"]);
+const AM_WORDS=new Set(["BY","ON","IN","OF","AT","TO","OR","IS","BE","AND","NOT","THE","ALL","OK","HW","SI","US"]);
+const AM_MATHWORDS=new Set(["nb","mgh","gh","mc","mv","kT","Mgh","Mg","Nk","Wf","Lp"]);              /* lower-case letter groups that are maths, not words */
+const AM_FUNCS=new Set(["ln","log","exp","sin","cos","tan","const","max","min"]);
+const AM_CHEM=new Set(["O₂","N₂","H₂","H₂O","CO₂","CH₄","NH₃","Cl₂","O₃","SO₂","NO₂"]);
+const AM_SUPS="⁰¹²³⁴⁵⁶⁷⁸⁹⁻";
+const AM_TOKEN=new RegExp("[ \\u00a0\\u2009]+|°C|°|\\d+(?:\\.\\d+)?e[-−]?\\d+|√|\\^|[()]|[=+−\\-×÷·≈≤≥<>\\/→⇒∝±]|(?:\\d{1,3}(?:\\u2009\\d{3})+|\\d+)(?:\\.\\d+)?["+AM_SUPS+"]*|[½⅓⅔¼¾]|(?:Δ?(?:[A-Za-zα-ωΩ𝒫](?:_\\{[^}\\s]+\\}|_[A-Za-z0-9]+|[₀-₉]+)?(?:["+AM_SUPS+"]+)?))+|.","gu");
+function amTokens(s){
+  const out=[];let m;AM_TOKEN.lastIndex=0;
+  while((m=AM_TOKEN.exec(s))){const x=m[0],at=m.index;let k;
+    if(/^[   ]+$/.test(x))k="ws";
+    else if(x==="√")k="sqrt";
+    else if(x==="^")k="caret";
+    else if(x==="("||x===")")k=x;
+    else if(/^\d+(?:\.\d+)?e[-−]?\d+$/.test(x))k="word";
+    else if(x==="°C"||x==="°")k="unit";
+    else if(/^[=+−\-×÷·≈≤≥<>\/→⇒∝±]$/.test(x))k="op";
+    else if(/^\d/.test(x)||/^[½⅓⅔¼¾]$/.test(x))k="num";
+    else if(/^[A-Za-zα-ωΩ𝒫Δ]/u.test(x))k="sym";
+    else k="other";
+    out.push({x,k,at,end:at+x.length});}
+  const nb=(i,d)=>{let j=i+d;while(j>=0&&j<out.length&&out[j].k==="ws")j+=d;return out[j];};
+  const base=x=>x.replace(new RegExp("["+AM_SUPS+"]","g"),"");
+  /* pass 1: words, units, functions, chemical formulas (everything inside ^( … ) is maths) */
+  let depth=0,inPow=0;
+  out.forEach((t,i)=>{
+    if(t.k==="("){depth++;if(i>0&&out[i-1].k==="caret"&&!inPow)inPow=depth;}
+    if(t.k===")"){if(inPow===depth)inPow=0;depth=Math.max(0,depth-1);}
+    if(t.k!=="sym"||inPow)return;
+    const b=base(t.x),hasSup=b!==t.x,plain=!/[_₀-₉Δ]/.test(t.x),prev=nb(i,-1),next=nb(i,1);
+    const glued=i>0&&/['’]$/.test(out[i-1].x);                          /* it's, isn't, that's */
+    if(glued&&/^[a-z]$/.test(t.x))t.k="word";
+    else if(AM_UNITS.has(b)&&(prev&&prev.k==="num"||!AM_ONE_UNIT.has(b)&&!AM_FUNCS.has(b)||hasSup&&/^(m|s|K|cm|mm|km)$/.test(b)))t.k="unit";
+    else if(prev&&prev.x==="/"&&nb(i-1-(out[i-1].k==="ws"?1:0),-1)&&nb(i-1-(out[i-1].k==="ws"?1:0),-1).k==="num"&&AM_ONE_UNIT.has(b))t.k="unit";   /* 25 /s */
+    else if(AM_FUNCS.has(t.x))t.k=(next&&(next.k==="("||next.k==="num"||next.k==="sym"))?"func":"word";
+    else if(AM_WORDS.has(t.x))t.k="word";
+    else if(AM_MATHWORDS.has(t.x)){}
+    else if(AM_CHEM.has(t.x))t.k="word";                                      /* O₂, H₂O, CO₂ */
+    else if(plain&&/^[A-Za-z]{2,}$/.test(b)&&(!hasSup||b.length>=3)&&(/^[a-z]+$/.test(b)||/^[A-Z][a-z]+$/.test(b)||/^[A-Z]{3,}$/.test(b)))t.k="word";
+  });
+  /* pass 2: chains of unit letters joined by / · × ÷ → and brackets, like J/(kg·K) or W/(m·K) */
+  for(let i=0;i<out.length;i++){
+    const cap=t=>t.k==="unit"||t.k==="sym"&&AM_ONE_UNIT.has(base(t.x))&&!/[_₀-₉Δ]/.test(t.x);
+    if(!cap(out[i]))continue;
+    let j=i,syms=[out[i]],cons=0;
+    for(let k=i+1;k<out.length;k++){const t=out[k];
+      if(t.k==="ws")continue;
+      if(t.k==="op"&&/[\/·×÷→=]/.test(t.x)||t.k==="("||t.k===")"){if(t.k==="op")cons++;continue;}
+      if(cap(t)){syms.push(t);j=k;continue;}
+      break;}
+    const anchored=syms.some(t=>t.k==="unit"||AM_ANCHOR.has(base(t.x)))||syms.length===2&&base(syms[1].x)==="s"&&/^(m|km|cm)$/.test(base(syms[0].x));
+    if(syms.length>1&&cons&&anchored){syms.forEach(t=>t.k="unit");i=j;}
+  }
+  return out;
+}
+const AM_STRONG_OP=/[=≈≤≥÷\/×·∝<>→⇒]/;
+function amSpans(s){                                     /* [start,end) ranges of s that are maths */
+  const toks=amTokens(s),spans=[];
+  const mathy=t=>["sym","num","func","op","sqrt","caret","(",")"].includes(t.k);
+  function emit(a,b){
+    /* drop brackets with no partner, splitting the stretch there */
+    const st=[],bad=new Set();
+    for(let k=a;k<=b;k++){if(toks[k].k==="(")st.push(k);else if(toks[k].k===")"){if(st.length)st.pop();else bad.add(k);}}
+    st.forEach(k=>bad.add(k));
+    if(bad.size){let s0=a;for(let k=a;k<=b;k++)if(bad.has(k)){if(k>s0)emit(s0,k-1);s0=k+1;}if(s0<=b)emit(s0,b);return;}
+    /* trim loose ends */
+    for(;;){
+      if(a>b)return;
+      if(toks[a].k==="ws"||toks[a].k==="caret"||toks[a].k==="op"&&!(/[−\-]/.test(toks[a].x)&&a<b&&/num|sym/.test(toks[a+1].k)&&(a===0||toks[a-1].k==="ws"))){a++;continue;}
+      if(toks[b].k==="ws"||toks[b].k==="op"||toks[b].k==="sqrt"||toks[b].k==="caret"){b--;continue;}
+      if(toks[a].k==="("&&a+2<=b&&toks[a+1].k==="sym"&&/^[a-e]$/.test(toks[a+1].x)&&toks[a+2].k===")"){a+=3;continue;}   /* (a), (b) labels */
+      if(toks[a].k==="("&&toks[b].k===")"){let d=0,whole=true;for(let k=a;k<=b;k++){if(toks[k].k==="(")d++;if(toks[k].k===")")d--;if(d===0&&k<b){whole=false;break;}}
+        if(whole&&!(b+1<toks.length&&toks[b+1].k==="caret")&&!(a>0&&/sym|num|caret|func|sqrt/.test(toks[a-1].k))){a++;b--;continue;}}   /* (Q = 0) → Q = 0 inside plain brackets */
+      break;
+    }
+    const inLabel=(()=>{const re=/\(([a-e])((?:, ?[a-e])*)\)/g;let m;while((m=re.exec(s))){if(toks[a].at>m.index&&toks[b].end<m.index+m[0].length)return true;}return false;})();
+    if(inLabel)return;
+    const seg=toks.slice(a,b+1),syms=seg.filter(t=>t.k==="sym"),nums=seg.filter(t=>t.k==="num");
+    const lone=!/^ (atom|molecule)/.test(s.slice(seg[0].end,seg[0].end+9))&&seg.length===1&&seg[0].k==="sym"&&seg[0].x.length===1&&!/^[aAI]$/.test(seg[0].x)&&!(AM_ONE_UNIT.has(seg[0].x)&&(()=>{let k=a-1;while(k>=0&&toks[k].k==="ws")k--;const pw=k>=0?toks[k]:null;let n=b+1;while(n<toks.length&&toks[n].k==="ws")n++;const nx=toks[n];let k2=k-1;while(k2>=0&&toks[k2].k==="ws")k2--;const pw2=k2>=0?toks[k2]:null;return !!pw&&(pw.k==="num"||/^(in|per|to|into)$/.test(pw.x)||/^(,|and|or)$/.test(pw.x)&&!!pw2&&pw2.k==="unit")||nx&&/^[\/·]$/.test(nx.x)||seg[0].x.length>1;})())&&
+      !/^[-.][A-Za-z]/.test(s.slice(seg[0].end,seg[0].end+2))&&!/[-.]$/.test(s.slice(Math.max(0,seg[0].at-1),seg[0].at));
+    const strong=seg.some(t=>t.k==="op"&&AM_STRONG_OP.test(t.x))||seg.some(t=>t.k==="sqrt"||t.k==="func"||t.k==="caret")||
+      syms.some(t=>/[_₀-₉Δ]/.test(t.x)||new RegExp("["+AM_SUPS+"]").test(t.x)||/[α-ωΩ𝒫]/u.test(t.x)||t.x.length>1)||
+      (syms.length&&seg.some(t=>t.k==="op"))||nums.some(t=>new RegExp("["+AM_SUPS+"]").test(t.x));
+    if(strong||lone)spans.push([toks[a].at,toks[b].end]);
+  }
+  let i=0;
+  while(i<toks.length){
+    if(!mathy(toks[i])){i++;continue;}
+    let j=i;
+    while(j+1<toks.length&&(mathy(toks[j+1])||(toks[j+1].k==="ws"&&j+2<toks.length&&mathy(toks[j+2]))))j++;
+    emit(i,j);i=j+1;
+  }
+  return spans;
+}
+const AM_SKIP="output,.mi,.mu,.fr,.sq,sub,sup,.op,.tm,.paren,code,pre,input,textarea,select,option,button,svg,canvas,script,style,.nf,.unit,.lg-unit,.ans-sym,.gv-sym,.g-sym";
+function autoMath(root){
+  if(!root)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];let n;
+  while((n=w.nextNode()))if(n.textContent.trim()&&!n.parentElement.closest(AM_SKIP))nodes.push(n);
+  for(const node of nodes){
+    const s=node.textContent;let sp;try{sp=amSpans(s);}catch(e){continue;}if(!sp.length)continue;
+    let html="",last=0;const esc=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    try{for(const [a,b] of sp){html+=esc(s.slice(last,a))+tm(s.slice(a,b).replace(/_([A-Za-z][A-Za-z0-9]+)/g,"_{$1}"));last=b;}}catch(e){continue;}
+    html+=esc(s.slice(last));
+    const span=document.createElement("span");span.innerHTML=html;node.replaceWith(...span.childNodes);
+  }
+}
+/* draw HTML into an element: $…$ maths, then plain maths */
+const show=(el,html)=>{if(!el)return;el.innerHTML=stackScripts(TEX(html));autoMath(el);};
 
 const legend=(rows,note)=>`<div class="legend">${rows.map(r=>`<div class="lg-sym">${r[0]}</div><div>${r[1]}</div><div class="lg-unit">${r[2]}</div>`).join("")}</div>${note?`<p class="note">${note}</p>`:""}`;
 const steps=list=>`<ol class="steps">${list.map(([t,b])=>`<li><p class="st-t">${t}</p><div class="st-b">${b}</div></li>`).join("")}</ol>`;
@@ -135,14 +348,14 @@ function vizSlider(cfgFn){
   return {
     html:(p,c)=>{const o=cfgFn(p,c);
       return `${o.note?`<p class="sec-note">${o.note}</p>`:""}<div class="viz-box">
-        <label class="viz-l" for="vz-s">${o.label}: <output id="vz-so">${fmt(o.value)}</output> ${o.unit||""}</label>
+        <label class="viz-l" for="vz-s">${o.label}: <output id="vz-so">${fmt(o.value)}</output> <span class="nf">${o.unit||""}</span></label>
         <input type="range" id="vz-s" min="${o.min}" max="${o.max}" step="${o.step}" value="${o.value}">
         ${(o.bars||[]).map((b,i)=>`${b.label?`<span class="label">${b.label}</span>`:""}<div class="bar stack">${b.segs.map((sg,j)=>`<div class="seg ${sg.cls||"seg-ke"}" id="vz-b${i}-${j}"></div>`).join("")}</div>${b.segs.some(sg=>sg.name)?`<div class="legend-row">${b.segs.map(sg=>`<span><i class="sw ${(sg.cls||"seg-ke").replace("seg-","sw-")}"></i>${sg.name||""}</span>`).join("")}</div>`:""}`).join("")}
         <p class="viz-read" id="vz-read"></p></div>`;},
     setup:(p,c,ctx)=>{const o=cfgFn(p,c),r=ctx.$("#vz-s");if(!r)return;
       const upd=()=>{const x=+r.value;ctx.$("#vz-so").textContent=fmt(x);
         (o.bars||[]).forEach((b,i)=>b.segs.forEach((sg,j)=>{const f=Math.max(0,Math.min(1,+sg.frac(x)||0));const el=ctx.$(`#vz-b${i}-${j}`);if(el)el.style.width=(f*100)+"%";}));
-        if(o.read)ctx.$("#vz-read").innerHTML=o.read(x);};
+        if(o.read)show(ctx.$("#vz-read"),o.read(x));};
       r.addEventListener("input",upd);upd();}
   };
 }
@@ -484,10 +697,10 @@ function summaryHTML(){
 function render(keepTop){
   resolve();
   stopLoops();
-  if(!keepTop)$("#top").innerHTML=headHTML();$("#side").innerHTML=sideHTML();
+  if(!keepTop)$("#top").innerHTML=headHTML();show($("#side"),sideHTML());
   const main=$("#main");
-  if(state.cur>=QS.length) main.innerHTML=summaryHTML();
-  else{main.innerHTML=questionHTML(QS[state.cur]);setupViz(QS[state.cur]);setupScene(QS[state.cur]);}
+  if(state.cur>=QS.length) show(main,summaryHTML());
+  else{show(main,questionHTML(QS[state.cur]));setupViz(QS[state.cur]);setupScene(QS[state.cur]);}
   save();
 }
 function scrollToEl(el,block){if(el)el.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:block||"nearest"});}
@@ -656,7 +869,7 @@ window.HL={
   version:1,start,selfTest,debug,
   fmt,pick,near,
   mi,up,sb,ssp,OP,FR,SQ,EQ,CALC,HALF,sq2,neg,IMPLIES,AND,PAREN,PI,OMEGA,V0,VI,VF,KE,KEI,KEF,DKE,
-  legend,steps,checkline,finalAns,watch,calcTip,
+  legend,steps,checkline,finalAns,watch,calcTip,tm,TEX,autoMath,show,
   viz:{slider:vizSlider,spring:vizSpring}
 };
 })();

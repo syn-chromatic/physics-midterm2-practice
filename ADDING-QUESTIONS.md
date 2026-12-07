@@ -63,6 +63,16 @@ Open the topic's file in `physics/topics/` and add one object to the list inside
 }
 ```
 
+Writing maths in text: just type it, like `Q = mL`, `(i/2)nRT`, `N_A`, `v_rms²` or `6.022 × 10²³`. The page typesets
+plain maths in every text, hint and feedback message automatically: letters become italic symbols, `a/b` becomes a
+fraction, `_x` / `_{avg}` subscripts, `^2` / `²` powers, `√(…)` roots. Units after a number stay plain (`4186 J/(kg·K)`).
+If something isn't picked up, wrap it in dollar signs: `$ΔU = (i/2)nRΔT$` (inside a template literal, don't start it
+with `{`). To keep text exactly as written, put it in `<span class="nf">…</span>`. Write `(1/2)mv²`, not `1/2 mv²`.
+
+Symbols, to match the formula sheet: density is `𝒫` (not ρ), average speed `v_avg`, average energy of a molecule
+`E_avg`, potential energy `E_p`, a fridge's coefficient of performance `K_fridge`. Word subscripts (`avg`, `rms`, `fl`,
+`body`…) are drawn small, upright and a little lower automatically.
+
 Rules that keep things working:
 
 - Traps are `[wrong value, message]`. Wrap the list in `clean(list, rightAnswer)` so a trap that lands on the right answer is dropped.

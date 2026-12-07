@@ -8,9 +8,9 @@ const {C,R3,S3,clean,pr,typ,toK,plot,draw}=PHYS;
 const {F,mod,fadeIn,tri,rnd,gas,box,cylinder,flame,thermo,loopFade}=draw;
 
 /* symbols used below */
-const PP=mi("p"),VV=mi("V"),NN=mi("n"),RR=mi("R"),TT=mi("T"),KB=mi("k"),MOL=mi("M"),RHO=mi("ρ"),NA=sb(mi("N"),"A");
+const PP=mi("p"),VV=mi("V"),NN=mi("n"),RR=mi("R"),TT=mi("T"),KB=mi("k"),MOL=mi("M"),RHO=mi("𝒫"),NA=sb(mi("N"),"A");
 const P1=sb(mi("p"),"1"),P2=sb(mi("p"),"2"),VA=sb(mi("V"),"1"),VB=sb(mi("V"),"2"),TA=sb(mi("T"),"1"),TB=sb(mi("T"),"2");
-const EK=`⟨${sb(mi("E"),"k")}⟩`,VRMS=sb(mi("v"),"rms"),N0=sb(mi("n"),"0"),M0=sb(mi("m"),"0"),EKT=sb(mi("E"),"k,total");
+const EK=sb(mi("E"),"avg"),VRMS=sb(mi("v"),"rms"),N0=sb(mi("n"),"0"),M0=sb(mi("m"),"0"),EKT=sb(mi("E"),"total");
 const GASES={He:["helium",4.0],Ne:["neon",20.2],Ar:["argon",39.9],N2:["nitrogen",28.0],O2:["oxygen",32.0],CO2:["carbon dioxide",44.0],H2:["hydrogen",2.0]};
 const gform=k=>k.replace(/(\d)/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
 const TERMS={
@@ -135,7 +135,7 @@ PHYS.add("Ideal gas & kinetic theory",[
   ],
   find:[{sym:EK,name:"average translational kinetic energy of one molecule",unit:"J",why:"Part (a). A tiny number."},{sym:VRMS,name:"root-mean-square speed",unit:"m/s",why:"Part (b)."},{sym:EKT,name:"total translational kinetic energy",unit:"J",why:"Part (c)."}],
   parts:[
-    {id:"Ek",label:"(a) Average kinetic energy of one molecule",sym:EK,unit:"J",ans:(p,c)=>c.Ek,traps:(p,c)=>clean([[C.k*c.T,"Don't forget the 3/2: ⟨E_k⟩ = (3/2)kT."],[0.5*C.k*c.T,"It's 3/2, not 1/2: ⟨E_k⟩ = (3/2)kT (½kT for each of the three directions)."],[1.5*C.k*p.tC,"Use the temperature in kelvin."],[1.5*C.R*c.T,"That's per mole (with R). For one molecule use k = 1.38 × 10⁻²³ J/K."],[2.5*C.k*c.T,"Translational energy only: (3/2)kT. The 5/2 includes spinning, which isn't asked here."]],c.Ek)},
+    {id:"Ek",label:"(a) Average kinetic energy of one molecule",sym:EK,unit:"J",ans:(p,c)=>c.Ek,traps:(p,c)=>clean([[C.k*c.T,"Don't forget the 3/2: E_avg = (3/2)kT."],[0.5*C.k*c.T,"It's 3/2, not 1/2: E_avg = (3/2)kT (½kT for each of the three directions)."],[1.5*C.k*p.tC,"Use the temperature in kelvin."],[1.5*C.R*c.T,"That's per mole (with R). For one molecule use k = 1.38 × 10⁻²³ J/K."],[2.5*C.k*c.T,"Translational energy only: (3/2)kT. The 5/2 includes spinning, which isn't asked here."]],c.Ek)},
     {id:"v",label:"(b) Root-mean-square speed",sym:VRMS,unit:"m/s",ans:(p,c)=>c.v,traps:(p,c)=>clean([[Math.sqrt(3*C.R*c.T/GASES[p.gas][1]),"The molar mass must be in kg/mol: divide the g/mol by 1000."],[Math.sqrt(C.R*c.T/c.M),"Don't forget the 3: v = √(3RT/M)."],[3*C.R*c.T/c.M,"Take the square root."],[Math.sqrt(3*C.R*Math.max(p.tC,1)/c.M),"Use the temperature in kelvin."],[Math.sqrt(2*C.R*c.T/c.M),"That's the most probable speed (√(2RT/M)). The rms speed has a 3."]],c.v)},
     {id:"Et",label:"(c) Total translational kinetic energy",sym:EKT,unit:"J",ans:(p,c)=>c.Et,traps:(p,c)=>clean([[2.5*p.n*C.R*c.T,"Translational only: (3/2)nRT. The 5/2 would include rotation."],[p.n*C.R*c.T,"Don't forget the 3/2: E = (3/2)nRT."],[c.Ek,"That's one molecule. Multiply by the number of molecules, nN_A, or use (3/2)nRT."],[1.5*p.n*C.R*p.tC,"Use kelvin."]],c.Et)}
   ],
@@ -181,30 +181,30 @@ PHYS.add("Ideal gas & kinetic theory",[
   ],
   find:[{sym:VRMS,name:"rms speed",unit:"m/s",why:"Part (a)."},{sym:N0,name:"number density",unit:"1/m³",why:"Part (b)."},{sym:M0,name:"mass of one molecule",unit:"kg",why:"Part (c)."},{sym:MOL,name:"molar mass",unit:"g/mol",why:"Part (d). Compare it with the periodic table."}],
   parts:[
-    {id:"v",label:"(a) rms speed",sym:VRMS,unit:"m/s",ans:(p,c)=>c.v,traps:(p,c)=>clean([[Math.sqrt(c.P/p.rho),"Don't forget the 3: p = ⅓ρv², so v = √(3p/ρ)."],[3*c.P/p.rho,"Take the square root."],[Math.sqrt(3*p.pk/p.rho),"Use pascals: "+p.pk+" kPa = "+fmt(c.P)+" Pa."],[Math.sqrt(c.P/(3*p.rho)),"Multiply by 3, don't divide: v = √(3p/ρ)."]],c.v)},
+    {id:"v",label:"(a) rms speed",sym:VRMS,unit:"m/s",ans:(p,c)=>c.v,traps:(p,c)=>clean([[Math.sqrt(c.P/p.rho),"Don't forget the 3: p = ⅓𝒫v_rms², so v_rms = √(3p/𝒫)."],[3*c.P/p.rho,"Take the square root."],[Math.sqrt(3*p.pk/p.rho),"Use pascals: "+p.pk+" kPa = "+fmt(c.P)+" Pa."],[Math.sqrt(c.P/(3*p.rho)),"Multiply by 3, don't divide: v = √(3p/𝒫)."]],c.v)},
     {id:"n0",label:"(b) Number density",sym:N0,unit:"1/m³",ans:(p,c)=>c.n0,traps:(p,c)=>clean([[c.P/(C.R*p.T),"That's moles per m³ (with R). For molecules per m³, use k: n₀ = p ÷ (kT)."],[c.P*C.k*p.T,"Divide: n₀ = p ÷ (kT)."],[p.pk/(C.k*p.T),"Use pascals, not kPa."]],c.n0)},
-    {id:"m0",label:"(c) Mass of one molecule",sym:M0,unit:"kg",ans:(p,c)=>c.m0,traps:(p,c)=>clean([[p.rho*c.n0,"Divide the density by the number density: m₀ = ρ ÷ n₀."],[c.n0/p.rho,"Upside down: m₀ = ρ ÷ n₀ (kg per m³ ÷ molecules per m³)."]],c.m0)},
+    {id:"m0",label:"(c) Mass of one molecule",sym:M0,unit:"kg",ans:(p,c)=>c.m0,traps:(p,c)=>clean([[p.rho*c.n0,"Divide the density by the number density: m₀ = 𝒫 ÷ n₀."],[c.n0/p.rho,"Upside down: m₀ = 𝒫 ÷ n₀ (kg per m³ ÷ molecules per m³)."]],c.m0)},
     {id:"M",label:"(d) Molar mass",sym:MOL,unit:"g/mol",ans:(p,c)=>c.M,traps:(p,c)=>clean([[c.M/1000,"That's in kg/mol. Multiply by 1000 for g/mol."],[c.m0*1000,"Multiply the mass of one molecule by Avogadro's number to get a mole's worth."]],c.M)}
   ],
   idea:()=>`<p>The <b>main equation of molecular kinetic theory</b> explains pressure as molecules hitting the walls:</p>
-    <p style="text-align:center"><b>p = ⅓ n₀ m₀ ⟨v²⟩ = ⅓ ρ v_rms²</b></p>
-    <p>(n₀ molecules per m³, each of mass m₀, so n₀m₀ is the density ρ.)</p>
-    <ul class="plain"><li>(a) You know p and ρ, so solve for v_rms.</li><li>(b) Combine it with ⟨E_k⟩ = (3/2)kT and you get p = n₀kT. Solve for n₀.</li>
-    <li>(c) Density = (molecules per m³) × (mass of each), so m₀ = ρ ÷ n₀.</li><li>(d) A mole has N_A molecules: M = m₀N_A. Then turn kg into g.</li></ul>
+    <p style="text-align:center"><b>p = ⅓ n₀ m₀ v_rms² = ⅓ 𝒫 v_rms²</b></p>
+    <p>(n₀ molecules per m³, each of mass m₀, so n₀m₀ is the density 𝒫.)</p>
+    <ul class="plain"><li>(a) You know p and 𝒫, so solve for v_rms.</li><li>(b) Combine it with E_avg = (3/2)kT and you get p = n₀kT. Solve for n₀.</li>
+    <li>(c) Density = (molecules per m³) × (mass of each), so m₀ = 𝒫 ÷ n₀.</li><li>(d) A mole has N_A molecules: M = m₀N_A. Then turn kg into g.</li></ul>
     <p class="small">Try it now. The next hint gives you the formulas.</p>`,
-  formula:()=>EQ(`${PP}${OP("=")}${FR("1","3")}${N0}${M0}⟨${mi("v")}<sup>2</sup>⟩${OP("=")}${FR("1","3")}${RHO}${sq(VRMS)}${IMPLIES}${VRMS}${OP("=")}${SQ(FR(`3${PP}`,RHO),true)}`)+EQ(`${PP}${OP("=")}${N0}${KB}${TT}${AND}${M0}${OP("=")}${FR(RHO,N0)}${AND}${MOL}${OP("=")}${M0}${NA}`)+
+  formula:()=>EQ(`${PP}${OP("=")}${FR("1","3")}${N0}${M0}${sq(VRMS)}${OP("=")}${FR("1","3")}${RHO}${sq(VRMS)}${IMPLIES}${VRMS}${OP("=")}${SQ(FR(`3${PP}`,RHO),true)}`)+EQ(`${PP}${OP("=")}${N0}${KB}${TT}${AND}${M0}${OP("=")}${FR(RHO,N0)}${AND}${MOL}${OP("=")}${M0}${NA}`)+
     legend([[N0,"number density: molecules per m³","1/m³"],[M0,"mass of one molecule","kg"],[RHO,"density, n₀m₀","kg/m³"],[KB,"Boltzmann constant","J/K"]],"p = n₀kT is the ideal gas law written per molecule."),
   plug:(p,c)=>EQ(`${VRMS}${OP("=")}${SQ(FR(`3${OP("×")}${fmt(c.P)}`,p.rho),true)}${AND}${N0}${OP("=")}${FR(fmt(c.P),`1.38${OP("×")}10<sup>−23</sup>${OP("×")}${p.T}`)}`)+EQ(`${M0}${OP("=")}${FR(p.rho,N0)}${AND}${MOL}${OP("=")}${M0}${OP("×")}6.022${OP("×")}10<sup>23</sup>${OP("×")}1000`)+calcTip(`sqrt(3*${c.P}/${p.rho})`," For (b): <code>"+c.P+"/(1.38e-23*"+p.T+")</code>."),
   solution:(p,c)=>steps([
-      ["(a) From p = ⅓ρv²",CALC(`${VRMS} = √(3 × ${fmt(c.P)} ÷ ${p.rho}) = <b>${fmt(c.v)} m/s</b>`)],
+      ["(a) From p = ⅓𝒫v_rms²",CALC(`${VRMS} = √(3 × ${fmt(c.P)} ÷ ${p.rho}) = <b>${fmt(c.v)} m/s</b>`)],
       ["(b) From p = n₀kT",CALC(`${N0} = ${fmt(c.P)} ÷ (1.38 × 10⁻²³ × ${p.T}) = <b>${fmt(c.n0)} m⁻³</b>`)],
       ["(c) Density ÷ number density",CALC(`${M0} = ${p.rho} ÷ ${fmt(c.n0)} = <b>${fmt(c.m0)} kg</b>`)],
       ["(d) A mole's worth, in grams",CALC(`${MOL} = ${fmt(c.m0)} × 6.022 × 10²³ = ${fmt(c.M/1000)} kg/mol = <b>${fmt(c.M)} g/mol</b>`)]
     ])+checkline(`${fmt(c.M)} g/mol is closest to ${(()=>{let b=null,d=1e9;for(const k in GASES){const e=Math.abs(GASES[k][1]-c.M);if(e<d){d=e;b=k;}}return `${GASES[b][0]} (${gform(b)}, ${GASES[b][1]} g/mol)`;})()}. Check (a) the other way: √(3RT/M) = ${fmt(Math.sqrt(3*C.R*p.T/(c.M/1000)))} m/s ✓`)+
     finalAns(`${VRMS} = ${fmt(c.v)} m/s, &nbsp;${N0} = ${fmt(c.n0)} m⁻³, &nbsp;${M0} = ${fmt(c.m0)} kg, &nbsp;${MOL} = ${fmt(c.M)} g/mol`),
-  sheet:[{name:"Main equation of kinetic theory",eq:`${PP}${OP("=")}${FR("1","3")}${N0}${M0}⟨${mi("v")}<sup>2</sup>⟩${OP("=")}${FR("2","3")}${N0}${EK}`,note:"Pressure = molecules hitting the walls."},{name:"Per molecule",eq:`${PP}${OP("=")}${N0}${KB}${TT}`,note:"n₀ = molecules per m³."}],
+  sheet:[{name:"Main equation of kinetic theory",eq:`${PP}${OP("=")}${FR("1","3")}${N0}${M0}${sq(VRMS)}${OP("=")}${FR("2","3")}${N0}${EK}`,note:"Pressure = molecules hitting the walls."},{name:"Per molecule",eq:`${PP}${OP("=")}${N0}${KB}${TT}`,note:"n₀ = molecules per m³."}],
   takeEq:()=>`${PP}${OP("=")}${FR("1","3")}${RHO}${sq(VRMS)}${OP("=")}${N0}${KB}${TT}`,
-  takeaway:"p = ⅓ρv_rms² gives the speed; p = n₀kT gives the molecules per m³; ρ ÷ n₀ gives one molecule's mass, and × N_A the molar mass.",
+  takeaway:"p = ⅓𝒫v_rms² gives the speed; p = n₀kT gives the molecules per m³; 𝒫 ÷ n₀ gives one molecule's mass, and × N_A the molar mass.",
   link:"Your course list: “The main molecular kinetic theory equation”. This question uses it forwards and backwards, which is how it tends to appear on exams.",
   viz:viz.slider((p,c)=>({note:"Same pressure and temperature. Drag the molar mass: heavier molecules are slower but each one hits harder, so the pressure stays the same.",label:"Molar mass",unit:"g/mol",min:2,max:80,step:1,value:Math.round(c.M),
     bars:[{label:"rms speed (full bar = hydrogen, 2 g/mol)",segs:[{cls:"seg-ke",frac:x=>Math.sqrt(2/x)}]}],

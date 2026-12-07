@@ -8,7 +8,7 @@ const {C,R3,S3,clean,pr,typ,toK,plot,draw}=PHYS;
 const {F,mod,fadeIn,tri,rnd,gas,box,loopFade}=draw;
 
 /* symbols used below */
-const PP=mi("p"),TT=mi("T"),KB=mi("k"),DD=mi("d"),N0=sb(mi("n"),"0"),LAM=mi("λ"),VAV=`⟨${mi("v")}⟩`,ZZ=mi("z"),RR=mi("R"),MOL=mi("M"),RHO=mi("ρ");
+const PP=mi("p"),TT=mi("T"),KB=mi("k"),DD=mi("d"),N0=sb(mi("n"),"0"),LAM=mi("λ"),VAV=sb(mi("v"),"avg"),ZZ=mi("z"),RR=mi("R"),MOL=mi("M"),RHO=mi("𝒫");
 const DIF=mi("D"),ETA=mi("η"),KAP=mi("κ"),CV=sb(mi("c"),"V");
 /* molar mass (g/mol) and effective diameter (m) */
 const GASES={He:["helium",4.0,2.2e-10],N2:["nitrogen",28.0,3.7e-10],O2:["oxygen",32.0,3.6e-10],Ar:["argon",39.9,3.4e-10],CO2:["carbon dioxide",44.0,4.6e-10]};
@@ -65,9 +65,9 @@ PHYS.add("Collisions & transport",[
       ["(d) Collisions per second",CALC(`${ZZ} = ${fmt(c.va)} ÷ ${fmt(c.lam)} = <b>${fmt(c.z)} s⁻¹</b>`)]
     ])+checkline(`Sense check: λ is ${fmt(c.lam/c.d)} times the molecule's own size, so the gas is mostly empty space ✓`)+
     finalAns(`${N0} = ${fmt(c.n0)} m⁻³, &nbsp;${LAM} = ${fmt(c.lam*1e9)} nm, &nbsp;${VAV} = ${fmt(c.va)} m/s, &nbsp;${ZZ} = ${fmt(c.z)} s⁻¹`),
-  sheet:[{name:"Mean free path",eq:`${LAM}${OP("=")}${FR("1",`${SQ("2")}${PI}${DD}<sup>2</sup>${N0}`)}${OP("=")}${FR(`${KB}${TT}`,`${SQ("2")}${PI}${DD}<sup>2</sup>${PP}`)}`,note:"d = effective diameter."},{name:"Collision frequency",eq:`${ZZ}${OP("=")}${FR(VAV,LAM)}`,note:"⟨v⟩ = √(8RT/πM)."}],
+  sheet:[{name:"Mean free path",eq:`${LAM}${OP("=")}${FR("1",`${SQ("2")}${PI}${DD}<sup>2</sup>${N0}`)}${OP("=")}${FR(`${KB}${TT}`,`${SQ("2")}${PI}${DD}<sup>2</sup>${PP}`)}`,note:"d = effective diameter."},{name:"Collision frequency",eq:`${ZZ}${OP("=")}${FR(VAV,LAM)}`,note:"v_avg = √(8RT/πM)."}],
   takeEq:()=>`${LAM}${OP("=")}${FR(`${KB}${TT}`,`${SQ("2")}${PI}${DD}<sup>2</sup>${PP}`)}`,
-  takeaway:"n₀ = p/kT, λ = 1/(√2 π d² n₀), and collisions per second = ⟨v⟩/λ. Lower pressure, longer free path.",
+  takeaway:"n₀ = p/kT, λ = 1/(√2 π d² n₀), and collisions per second = v_avg/λ. Lower pressure, longer free path.",
   link:"Your course list: “Effective molecular diameter and free fly path [mean free path]”.",
   viz:viz.slider((p,c)=>({note:"Drag the pressure. Halve it and the mean free path doubles. In a good vacuum it reaches metres.",label:"Pressure",unit:"kPa",min:1,max:200,step:1,value:Math.min(200,Math.max(1,Math.round(p.pk))),
     bars:[{label:"Mean free path (full bar = at 1 kPa)",segs:[{cls:"seg-ke",frac:x=>1/x}]}],
@@ -98,14 +98,14 @@ PHYS.add("Collisions & transport",[
   find:[{sym:LAM,name:"mean free path",unit:"nm",why:"Part (a)."},{sym:DIF,name:"diffusion coefficient",unit:"m²/s",why:"Part (b)."},{sym:ETA,name:"viscosity",unit:"Pa·s",why:"Part (c)."},{sym:KAP,name:"thermal conductivity",unit:"W/(m·K)",why:"Part (d)."}],
   parts:[
     {id:"lam",label:"(a) Mean free path",sym:LAM,unit:"nm",ans:(p,c)=>c.lam*1e9,traps:(p,c)=>clean([[c.lam*1e9*Math.SQRT2,"Don't forget the √2: λ = kT ÷ (√2 π d² p)."],[c.lam,"That's in metres. × 10⁹ for nm."]],c.lam*1e9)},
-    {id:"D",label:"(b) Diffusion coefficient",sym:DIF,unit:"m²/s",ans:(p,c)=>c.D,traps:(p,c)=>clean([[c.lam*c.va,"Don't forget the ⅓: D = ⅓λ⟨v⟩."],[c.lam*Math.sqrt(3*C.R*p.T/c.M)/3,"Use the average speed √(8RT/πM), not the rms speed."],[c.D*1e9,"Use λ in metres, not nm."]],c.D)},
-    {id:"eta",label:"(c) Viscosity",sym:ETA,unit:"Pa·s",ans:(p,c)=>c.eta,traps:(p,c)=>clean([[c.D,"That's D. Viscosity is the density times D: η = ρD."],[c.eta*3,"Keep the ⅓: η = ⅓ρλ⟨v⟩."],[c.D*p.pk*1000*GASES[p.gas][1]/(C.R*p.T),"The density needs M in kg/mol: ρ = pM ÷ (RT)."]],c.eta)},
+    {id:"D",label:"(b) Diffusion coefficient",sym:DIF,unit:"m²/s",ans:(p,c)=>c.D,traps:(p,c)=>clean([[c.lam*c.va,"Don't forget the ⅓: D = ⅓λv_avg."],[c.lam*Math.sqrt(3*C.R*p.T/c.M)/3,"Use the average speed √(8RT/πM), not the rms speed."],[c.D*1e9,"Use λ in metres, not nm."]],c.D)},
+    {id:"eta",label:"(c) Viscosity",sym:ETA,unit:"Pa·s",ans:(p,c)=>c.eta,traps:(p,c)=>clean([[c.D,"That's D. Viscosity is the density times D: η = 𝒫D."],[c.eta*3,"Keep the ⅓: η = ⅓𝒫λv_avg."],[c.D*p.pk*1000*GASES[p.gas][1]/(C.R*p.T),"The density needs M in kg/mol: 𝒫 = pM ÷ (RT)."]],c.eta)},
     {id:"kap",label:"(d) Thermal conductivity",sym:KAP,unit:"W/(m·K)",ans:(p,c)=>c.kap,traps:(p,c)=>clean([[c.eta*(c.i===3?5:3)/2*C.R/c.M,c.i===3?"A monatomic gas has 3 degrees of freedom, so c_V = (3/2)R ÷ M.":"A two-atom molecule has 5 degrees of freedom (3 moving + 2 spinning), so c_V = (5/2)R ÷ M."],[c.eta*(c.i/2)*C.R,"Use the specific heat per kilogram: divide by M (in kg/mol)."],[c.eta*(c.i/2+1)*C.R/c.M,"Use c_V (constant volume), not c_p."]],c.kap)}
   ],
   idea:p=>`<p>All three transport effects are the same picture: molecules wander about, each carrying something with it for one free path λ before it collides. They're just carrying different things:</p>
-    <ul class="plain"><li><b>Diffusion</b> (D): they carry <i>themselves</i>. D = ⅓λ⟨v⟩.</li><li><b>Viscosity</b> (η): they carry <i>momentum</i> between faster and slower layers. Multiply D by the density: η = ρD.</li>
+    <ul class="plain"><li><b>Diffusion</b> (D): they carry <i>themselves</i>. D = ⅓λv_avg.</li><li><b>Viscosity</b> (η): they carry <i>momentum</i> between faster and slower layers. Multiply D by the density: η = 𝒫D.</li>
     <li><b>Heat conduction</b> (κ): they carry <i>energy</i>. Multiply η by the specific heat per kg: κ = η c_V.</li></ul>
-    <p>You'll need λ (from the last question's formula), the average speed √(8RT/πM), the density ρ = pM/(RT), and c_V = (i/2)R ÷ M, with i = ${["He","Ar"].includes(p.gas)?"3 for a monatomic gas":"5 for a two-atom molecule"}.</p>
+    <p>You'll need λ (from the last question's formula), the average speed √(8RT/πM), the density 𝒫 = pM/(RT), and c_V = (i/2)R ÷ M, with i = ${["He","Ar"].includes(p.gas)?"3 for a monatomic gas":"5 for a two-atom molecule"}.</p>
     <p class="small">Try it now. The next hint gives you the formulas.</p>`,
   formula:()=>EQ(`${LAM}${OP("=")}${FR(`${KB}${TT}`,`${SQ("2")}${PI}${DD}<sup>2</sup>${PP}`)}${AND}${VAV}${OP("=")}${SQ(FR(`8${RR}${TT}`,`${PI}${MOL}`),true)}`)+EQ(`${DIF}${OP("=")}${FR("1","3")}${LAM}${VAV}${AND}${ETA}${OP("=")}${RHO}${DIF}${AND}${KAP}${OP("=")}${ETA}${CV}`)+EQ(`${RHO}${OP("=")}${FR(`${PP}${MOL}`,`${RR}${TT}`)}${AND}${CV}${OP("=")}${FR(mi("i"),"2")}${FR(RR,MOL)}`)+
     legend([[DIF,"diffusion coefficient","m²/s"],[ETA,"viscosity","Pa·s"],[KAP,"thermal conductivity","W/(m·K)"],[CV,"specific heat per kg at constant volume","J/(kg·K)"],[mi("i"),"degrees of freedom: 3 (one atom), 5 (two atoms)",""]]),
@@ -120,7 +120,7 @@ PHYS.add("Collisions & transport",[
     finalAns(`${LAM} = ${fmt(c.lam*1e9)} nm, &nbsp;${DIF} = ${fmt(c.D)} m²/s, &nbsp;${ETA} = ${fmt(c.eta)} Pa·s, &nbsp;${KAP} = ${fmt(c.kap)} W/(m·K)`),
   sheet:[{name:"Transport in a gas",eq:`${DIF}${OP("=")}${FR("1","3")}${LAM}${VAV},${OP("")}${ETA}${OP("=")}${RHO}${DIF},${OP("")}${KAP}${OP("=")}${ETA}${CV}`,note:"Molecules carry mass, momentum or energy one free path at a time."}],
   takeEq:()=>`${DIF}${OP("=")}${FR("1","3")}${LAM}${VAV},${OP("")}${ETA}${OP("=")}${RHO}${DIF},${OP("")}${KAP}${OP("=")}${ETA}${CV}`,
-  takeaway:"Diffusion D = ⅓λ⟨v⟩; viscosity η = ρD; heat conduction κ = ηc_V. Same molecules, carrying different things.",
+  takeaway:"Diffusion D = ⅓λv_avg; viscosity η = 𝒫D; heat conduction κ = ηc_V. Same molecules, carrying different things.",
   link:"Your course list: “Transport phenomena: diffusion, thermal conductivity, viscosity”. All three come from the mean free path.",
   viz:viz.slider((p,c)=>({note:"Drag the pressure. The mean free path shrinks as the gas gets denser, and diffusion slows down. Viscosity and conductivity don't change at all: more molecules, but each carries things a shorter distance.",label:"Pressure",unit:"kPa",min:10,max:300,step:5,value:Math.round(p.pk/5)*5,
     bars:[{label:"Diffusion coefficient D (full bar = at 10 kPa)",segs:[{cls:"seg-ke",frac:x=>10/x}]},{label:"Viscosity η (doesn't depend on pressure)",segs:[{cls:"seg-alt",frac:x=>0.6}]}],

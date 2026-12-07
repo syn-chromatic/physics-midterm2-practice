@@ -8,7 +8,7 @@ const {C,R3,S3,clean,pr,typ,toK,plot,draw}=PHYS;
 const {F,mod,fadeIn,tri,rnd,gas,box,loopFade}=draw;
 
 /* symbols used below */
-const RR=mi("R"),TT=mi("T"),MOL=mi("M"),VP=sb(mi("v"),"p"),VAV=`⟨${mi("v")}⟩`,VRMS=sb(mi("v"),"rms");
+const RR=mi("R"),TT=mi("T"),MOL=mi("M"),VP=sb(mi("v"),"p"),VAV=sb(mi("v"),"avg"),VRMS=sb(mi("v"),"rms");
 const GASES={H2:["hydrogen",2.0],He:["helium",4.0],Ne:["neon",20.2],N2:["nitrogen",28.0],O2:["oxygen",32.0],Ar:["argon",39.9],CO2:["carbon dioxide",44.0]};
 const gform=k=>k.replace(/(\d)/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
 const speeds=(T,M)=>({vp:Math.sqrt(2*C.R*T/M),va:Math.sqrt(8*C.R*T/(Math.PI*M)),vr:Math.sqrt(3*C.R*T/M)});
@@ -43,9 +43,9 @@ PHYS.add("Maxwell speeds",[
     {id:"va",label:"(b) Average speed",sym:VAV,unit:"m/s",ans:(p,c)=>c.va,traps:(p,c)=>clean([[Math.sqrt(8*C.R*c.T/c.M),"Don't forget the π in the bottom: √(8RT/(πM))."],[c.vp,"That's the most probable speed. The average uses 8/π: √(8RT/(πM))."],[c.vr,"That's the rms speed. The average uses 8/π."],[Math.sqrt(8*C.R*c.T/(Math.PI*GASES[p.gas][1])),"The molar mass must be in kg/mol."]],c.va)},
     {id:"vr",label:"(c) rms speed",sym:VRMS,unit:"m/s",ans:(p,c)=>c.vr,traps:(p,c)=>clean([[c.vp,"That's the most probable speed. The rms speed has a 3: √(3RT/M)."],[c.va,"That's the average speed. The rms speed is √(3RT/M)."],[Math.sqrt(3*C.R*c.T/GASES[p.gas][1]),"The molar mass must be in kg/mol."]],c.vr)}
   ],
-  idea:()=>`<p>The molecules in a gas have all sorts of speeds, spread out along the Maxwell curve. Three different "typical" speeds describe it, and they all have the same shape: <b>√(number × RT ÷ M)</b>. Only the number changes:</p>
+  idea:()=>`<p>The molecules in a gas have all sorts of speeds, spread out along the Maxwell curve. Three different "typical" speeds describe it, and they all have the same shape: <b>√(x·RT/M)</b>. Only the number x changes:</p>
     <ul class="plain"><li><b>2</b> for the most probable speed (the peak),</li><li><b>8/π ≈ 2.55</b> for the average speed,</li><li><b>3</b> for the rms speed.</li></ul>
-    <p>So they always come in the same order: v_p &lt; ⟨v⟩ &lt; v_rms. M must be in kg/mol.</p>
+    <p>So they always come in the same order: v_p &lt; v_avg &lt; v_rms. M must be in kg/mol.</p>
     <p class="small">Try it now. The next hint gives you the formulas.</p>`,
   formula:()=>EQ(`${VP}${OP("=")}${SQ(FR(`2${RR}${TT}`,MOL),true)}${AND}${VAV}${OP("=")}${SQ(FR(`8${RR}${TT}`,`${PI}${MOL}`),true)}${AND}${VRMS}${OP("=")}${SQ(FR(`3${RR}${TT}`,MOL),true)}`)+
     legend([[RR,"gas constant, 8.314","J/(mol·K)"],[TT,"temperature","K"],[MOL,"molar mass","kg/mol"]],"Memory trick: 2, 8/π (= 2.55), 3. Bigger number, bigger speed."),
@@ -65,7 +65,7 @@ PHYS.add("Maxwell speeds",[
     return {note:"The Maxwell curve for your gas. Drag the temperature: hotter gas has a wider, flatter curve that reaches higher speeds. The area under it is always the same (all the molecules).",
       label:"Temperature",unit:"K",min:150,max:1500,step:10,value:Math.round(T0/10)*10,x:[0,vmax],y:[0,ymax],xl:"speed (m/s) →",yl:"how many",
       curves:s=>{const pts=[];for(let i=0;i<=120;i++){const v=vmax*i/120;pts.push([v,fM(v,s,M)]);}return [{pts,cls:"main",fill:true}];},
-      marks:s=>{const q=speeds(s,M);return [{x:q.vp,label:"vₚ",c:"ink-2"},{x:q.va,label:"⟨v⟩",c:"blue",row:1},{x:q.vr,label:"v_rms",c:"heat",row:2}];},
+      marks:s=>{const q=speeds(s,M);return [{x:q.vp,label:`v<tspan dy="4" font-size="75%">p</tspan>`,c:"ink-2"},{x:q.va,label:`v<tspan dy="4" font-size="75%">avg</tspan>`,c:"blue",row:1},{x:q.vr,label:`v<tspan dy="4" font-size="75%">rms</tspan>`,c:"heat",row:2}];},
       read:s=>{const q=speeds(s,M);return `At ${s} K: ${VP} = ${fmt(q.vp)}, ${VAV} = ${fmt(q.va)}, ${VRMS} = <b>${fmt(q.vr)} m/s</b>`;}};}),
   scene:{still:2,draw(K,t,p){box(K,40,30,260,170,{});
     for(let i=0;i<30;i++){const sp=0.3+1.6*Math.pow(rnd(i,3),1.4);gas(K,40,30,260,170,t,{n:1,v:60*sp,r:4,seed:i+40,c:sp>1.3?"heat":sp<0.6?"ink2":"blue"});}

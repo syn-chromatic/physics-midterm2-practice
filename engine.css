@@ -19,7 +19,7 @@
   --heat:#d4602a;
   --font-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
   --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
-  --font-math:"STIX Two Text","Cambria Math",Cambria,"Times New Roman",serif;
+  --font-math:"STIX Two Text","Noto Sans Math","Cambria Math",Cambria,"Times New Roman",serif;
   --font-label:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){
@@ -224,6 +224,9 @@ mark.g.lit .g-sym{color:var(--marker-ink)}
 .mu{font-family:var(--font-math);font-style:normal;font-size:1.04em}
 .op{margin:0 .25em;font-family:var(--font-math);font-style:normal}
 sub,sup{font-family:var(--font-math);font-size:.68em;line-height:0}
+sub.lab{font-size:.56em;font-style:normal;vertical-align:-.55em}
+.tm{white-space:normal}
+.tm-s{white-space:nowrap}
 .ss{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1;margin-left:.05em}
 .ss sup,.ss sub{line-height:1;font-size:.62em;position:static}
 .eq-wrap{overflow-x:auto;max-width:100%}

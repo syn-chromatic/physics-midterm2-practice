@@ -8,7 +8,7 @@ const {C,R3,S3,clean,pr,typ,toK,plot,draw}=PHYS;
 const {F,mod,fadeIn,tri,rnd,box,flame,loopFade}=draw;
 
 /* symbols used below */
-const UU=mi("U"),NN=mi("n"),II=mi("i"),RR=mi("R"),TT=mi("T"),KB=mi("k"),DT=up("Δ")+mi("T"),QQ=mi("Q"),CV=sb(mi("C"),"V"),CP=sb(mi("C"),"p"),GAM=mi("γ"),EM=`⟨${mi("E")}⟩`;
+const UU=mi("U"),NN=mi("n"),II=mi("i"),RR=mi("R"),TT=mi("T"),KB=mi("k"),DT=up("Δ")+mi("T"),QQ=mi("Q"),CV=sb(mi("C"),"V"),CP=sb(mi("C"),"p"),GAM=mi("γ"),EM=sb(mi("E"),"avg");
 /* name, formula, degrees of freedom */
 const MONO={He:["helium","He"],Ne:["neon","Ne"],Ar:["argon","Ar"]};
 const DI={N2:["nitrogen","N₂"],O2:["oxygen","O₂"],H2:["hydrogen","H₂"]};
