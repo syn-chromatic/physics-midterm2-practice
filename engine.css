@@ -503,3 +503,28 @@ input,button,select,textarea{box-sizing:border-box}
 /* Topic headings inside the question list */
 .qgroup{font-family:var(--font-label);font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2);font-weight:600;padding:8px 2px 0;width:100%}
 .qgroup:first-child{padding-top:0}
+
+/* practising symbols and units */
+.gtoggles{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gt-l{font-family:var(--font-label);font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2);margin-right:4px}
+.gt{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border:1.5px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:.95rem;cursor:pointer;min-height:36px}
+.gt:hover{border-color:var(--blue)}
+.gt:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.gt-trk{position:relative;flex:none;width:32px;height:18px;border-radius:9px;background:var(--rule);transition:background .15s}
+.gt-trk::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--ink-2);transition:left .15s,background .15s}
+.gt.is-on .gt-trk{background:var(--blue)}
+.gt.is-on .gt-trk::after{left:17px;background:var(--blue-ink)}
+@media (prefers-reduced-motion:reduce){.gt-trk,.gt-trk::after{transition:none}}
+.ans-sym-g{display:inline-flex;align-items:center;gap:6px}
+.g-in{font:400 1.1rem var(--font-body);padding:.45em .6em;border:1.5px solid var(--rule);border-radius:4px;background:var(--card-2);color:var(--ink);width:6.5em;min-height:40px}
+.g-in.g-unit{width:7em}
+.g-in:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px var(--blue-soft)}
+.g-in.is-ok{border-color:var(--ok);background:var(--ok-bg)}
+.g-in.is-bad{border-color:var(--bad,#b4281f)}
+.gfb{font-size:.9rem;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.gfb-ok{color:var(--ok,#2e7d4f);font-weight:700}
+.gfb-bad{color:var(--bad,#b4281f);font-weight:700}
+.gfb-shown{color:var(--ink-2)}
+.gfb-sep{width:10px}
+.linkbtn{background:none;border:0;padding:0 2px;color:var(--blue);text-decoration:underline;font:inherit;cursor:pointer}
+@media (max-width:520px){.g-in{width:5.5em}.g-in.g-unit{width:5.5em}.ans-row.has-g .ans{flex:1 1 9em;min-width:9em}}

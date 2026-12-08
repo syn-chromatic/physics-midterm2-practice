@@ -545,16 +545,124 @@ function rungHTML(q,s,p,c,i){
   }
   return `<li class="rung is-locked"><div class="rung-head">${head}</div></li>`;
 }
+/* ---------- practising symbols and units ----------
+   Two switches above the answers hide each answer's symbol and/or unit and put a box there instead.
+   Checking is lenient: N_0 = N0 = N₀, delta S = ΔS, J/(kg·K) = J kg^-1 K^-1 = J/kg·K.
+   A guess has its own tick; it never changes whether the number counts as solved. */
+const GREEK=[["epsilon","ε"],["Lambda","Λ"],["lambda","λ"],["Omega","Ω"],["omega","ω"],["Delta","Δ"],["delta","Δ"],["Gamma","Γ"],["gamma","γ"],
+  ["alpha","α"],["Sigma","Σ"],["sigma","σ"],["kappa","κ"],["Theta","Θ"],["theta","θ"],["zeta","ζ"],["beta","β"],["eta","η"],["rho","𝒫"],
+  ["tau","τ"],["Phi","Φ"],["phi","φ"],["chi","χ"],["mu","μ"],["nu","ν"],["xi","ξ"],["pi","π"]];
+const SUPS="⁰¹²³⁴⁵⁶⁷⁸⁹",SUBS="₀₁₂₃₄₅₆₇₈₉";
+const toSup=d=>String(d).replace(/[0-9]/g,c=>SUPS[c]).replace(/[-−]/g,"⁻");
+const fromScripts=s=>String(s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>SUPS.indexOf(c)).replace(/[₀₁₂₃₄₅₆₇₈₉]/g,c=>SUBS.indexOf(c)).replace(/⁻/g,"-");
+const greekify=s=>{s=String(s);for(const [w,g] of GREEK)s=s.split(w).join(g);return s;};
+/* what a box turns your typing into, as you type */
+function liveNum(v){
+  v=v.replace(/(\d)\s*[x*×]\s*10(?=$|\^|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻])/g,"$1 × 10");
+  v=v.replace(/\^([-−]?)(\d+)/g,(m,s,d)=>(s?"⁻":"")+toSup(d));
+  for(let k=0;k<6;k++)v=v.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹])(\d)/g,(m,a,b)=>a+SUPS[b]);
+  v=v.replace(/(⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)\./g,m=>"^"+fromScripts(m));            /* a decimal power stays as ^2.5 */
+  v=v.replace(/⁻(?![⁰¹²³⁴⁵⁶⁷⁸⁹])$/,"^-");
+  v=v.replace(/(\d)\s*\*\s*/g,"$1 × ").replace(/sqrt/g,"√").replace(/pi/g,"π");
+  return v;
+}
+function liveSym(v){
+  v=greekify(v);
+  v=v.replace(/_(\d+)/g,(m,d)=>d.replace(/\d/g,c=>SUBS[c]));
+  v=v.replace(/\^([-−]?)(\d+)/g,(m,s,d)=>(s?"⁻":"")+toSup(d));
+  return v;
+}
+function liveUnit(v){
+  v=v.replace(/\^([-−]?)(\d+)/g,(m,s,d)=>(s?"⁻":"")+toSup(d));
+  v=v.replace(/\s*\*\s*/g,"·").replace(/\bdeg\s*C\b|\bdegC\b/gi,"°C");
+  return v;
+}
+/* ---- symbols: compare after removing everything that's only a way of writing it ---- */
+function symText(html){
+  let h=String(html)
+    .replace(/<span class="ss"><sup>([^<]*)<\/sup><sub[^>]*>([^<]*)<\/sub><\/span>/g,"_$2^$1")
+    .replace(/<span class="fr"><span class="fr-n">([\s\S]*?)<\/span><span class="fr-d">([\s\S]*?)<\/span><\/span>/g,"($1)/($2)")
+    .replace(/<sub[^>]*>/g,"_").replace(/<sup[^>]*>/g,"^").replace(/<[^>]+>/g,"");
+  const d=document.createElement("textarea");d.innerHTML=h;return d.value;
+}
+const symCanon=t=>fromScripts(greekify(String(t))).replace(/ρ/g,"𝒫").replace(/∆/g,"Δ").replace(/[\s  _^{}()·*×]/g,"");
+const symOk=(typed,html)=>{const a=symCanon(typed);return !!a&&a===symCanon(symText(html));};
+/* ---- units: turn both into SI base units and compare ---- */
+const UNITS={kg:[1,"kg"],g:[1e-3,"kg"],mg:[1e-6,"kg"],m:[1,"m"],cm:[1e-2,"m"],mm:[1e-3,"m"],km:[1e3,"m"],dm:[0.1,"m"],nm:[1e-9,"m"],"μm":[1e-6,"m"],"µm":[1e-6,"m"],
+  s:[1,"s"],min:[60,"s"],h:[3600,"s"],K:[1,"K"],"°C":[1,"C"],degC:[1,"C"],C:[1,"C"],mol:[1,"mol"],"%":[1,"%"],
+  L:[1e-3,"m3"],l:[1e-3,"m3"],mL:[1e-6,"m3"],ml:[1e-6,"m3"],N:[1,"N"],J:[1,"J"],kJ:[1e3,"J"],MJ:[1e6,"J"],W:[1,"W"],kW:[1e3,"W"],MW:[1e6,"W"],
+  kWh:[3.6e6,"J"],cal:[4.186,"J"],kcal:[4186,"J"],Pa:[1,"Pa"],kPa:[1e3,"Pa"],MPa:[1e6,"Pa"],bar:[1e5,"Pa"],atm:[101325,"Pa"],mmHg:[133.322,"Pa"],Hz:[1,"Hz"]};
+const BASE={kg:{kg:1},m:{m:1},s:{s:1},K:{K:1},C:{C:1},mol:{mol:1},"%":{pct:1},m3:{m:3},N:{kg:1,m:1,s:-2},J:{kg:1,m:2,s:-2},W:{kg:1,m:2,s:-3},Pa:{kg:1,m:-1,s:-2},Hz:{s:-1}};
+const UNIT_NAMES=Object.keys(UNITS).sort((a,b)=>b.length-a.length);
+function unitParse(src,greedyDivide){
+  let s=fromScripts(String(src)).replace(/[·⋅∙*×]/g," ").replace(/−/g,"-").replace(/\bper\b/gi,"/").trim();
+  if(/^(|-|none|no unit|no units|unitless|dimensionless|1|atoms?|molecules?|particles?)$/i.test(s))return {f:1,d:{}};
+  let i=0;
+  const mul=(a,b,sgn)=>{const d=Object.assign({},a.d);for(const k in b.d)d[k]=(d[k]||0)+sgn*b.d[k];return {f:sgn>0?a.f*b.f:a.f/b.f,d};};
+  const pow=(a,n)=>{const d={};for(const k in a.d)d[k]=a.d[k]*n;return {f:Math.pow(a.f,n),d};};
+  const ws=()=>{while(s[i]===" ")i++;};
+  function expo(){ws();let m=s.slice(i).match(/^\^?\(?(-?\d+(?:\.\d+)?)\)?/);if(m&&(m[0][0]==="^"||/^-?\d/.test(m[0]))){i+=m[0].length;return +m[1];}return 1;}
+  function factor(){
+    ws();if(i>=s.length)return null;
+    if(s[i]==="("){i++;const g=seq(")");if(!g)return null;if(s[i]===")")i++;return pow(g,expo());}
+    if(/\d/.test(s[i])){const m=s.slice(i).match(/^\d+(\.\d+)?/);i+=m[0].length;return {f:+m[0],d:{}};}
+    let name=UNIT_NAMES.find(n=>s.startsWith(n,i));
+    if(!name){const lo=s.slice(i).toLowerCase();name=UNIT_NAMES.find(n=>lo.startsWith(n.toLowerCase()));}
+    if(!name)return null;
+    i+=name.length;const [f,b]=UNITS[name];return pow({f,d:Object.assign({},BASE[b])},expo());
+  }
+  function seq(close){
+    let acc={f:1,d:{}},dividing=false;
+    for(;;){ws();if(i>=s.length||s[i]===close)break;
+      if(s[i]==="/"){i++;if(greedyDivide)dividing=true;else{const fct=factor();if(!fct)return null;acc=mul(acc,fct,-1);}continue;}
+      const fct=factor();if(!fct)return null;acc=mul(acc,fct,dividing?-1:1);}
+    return acc;
+  }
+  const r=seq(null);return r&&i>=s.length?r:null;
+}
+function unitSame(a,b){
+  if(!a||!b)return false;const keys=new Set([...Object.keys(a.d),...Object.keys(b.d)]);
+  for(const k of keys)if(Math.abs((a.d[k]||0)-(b.d[k]||0))>1e-9)return false;
+  return Math.abs(a.f-b.f)<=1e-9*Math.max(Math.abs(a.f),Math.abs(b.f));
+}
+const unitOk=(typed,expected)=>{const t=String(typed).trim();if(!t&&String(expected||"").trim())return false;
+  const e=unitParse(expected||"",false);return [false,true].some(g=>unitSame(unitParse(t,g),e));};
+function guessOf(s,pid){s.guess=s.guess||{};return s.guess[pid]=s.guess[pid]||{};}
+function guessDone(s,pid){const G=(s.guess||{})[pid]||{};return (!state.guessSym||G.symOk)&&(!state.guessUnit||G.unitOk);}
+function checkGuesses(q,s,part){
+  const G=guessOf(s,part.id);
+  if(state.guessSym&&!G.symOk&&(G.sym||"").trim())G.symOk=symOk(G.sym,part.sym);
+  if(state.guessUnit&&!G.unitOk&&((G.unit||"").trim()||!String(part.unit||"").trim()))
+    G.unitOk=unitOk(G.unit||"",part.unit)||part.unit==="°C"&&/Δ/.test(symText(part.sym))&&unitOk(G.unit||"","K");   /* a temperature change is the same in K */
+}
+function guessToggleHTML(){
+  const b=(k,l)=>`<button class="gt${state[k]?" is-on":""}" data-act="gtoggle" data-k="${k}" role="switch" aria-checked="${!!state[k]}"><span class="gt-trk" aria-hidden="true"></span>${l}</button>`;
+  return `<div class="gtoggles" role="group" aria-label="Practise symbols and units"><span class="gt-l">Practise</span>${b("guessSym","Symbols")}${b("guessUnit","Units")}</div>`;
+}
+function guessFbHTML(s,part){
+  const G=(s.guess||{})[part.id]||{},out=[];
+  const line=(on,ok,shown,label,k,right)=>{if(!on||ok==null&&!shown)return;
+    if(ok)out.push(`<span class="gfb-ok">${label} ✓</span>`);
+    else if(shown)out.push(`<span class="gfb-shown">${label}: ${right}</span>`);
+    else out.push(`<span class="gfb-bad">${label} ✗ not that one</span> <button class="linkbtn" data-act="gshow" data-part="${part.id}" data-k="${k}">Show me</button>`);};
+  line(state.guessSym,G.symOk,G.symShown,"Symbol","sym",part.sym);
+  line(state.guessUnit,G.unitOk,G.unitShown,"Unit","unit",part.unit?`<span class="nf">${part.unit}</span>`:"no unit");
+  return out.length?`<div class="gfb">${out.join('<span class="gfb-sep"></span>')}</div>`:"";
+}
 function partHTML(q,s,part,p){
-  const id=`ans-${q.id}-${part.id}`,fb=s.fb[part.id],ok=!!s.solved[part.id];
+  const id=`ans-${q.id}-${part.id}`,fb=s.fb[part.id],ok=!!s.solved[part.id],G=(s.guess||{})[part.id]||{},done=ok&&guessDone(s,part.id);
+  const gin=(k,ph,on,okk)=>`<input class="g-in g-${k}${okk?" is-ok":G[k+"Ok"]===false?" is-bad":""}" data-part="${part.id}" data-gk="${k}" value="${esc(G[k]||"")}" placeholder="${ph}" aria-label="${k==="sym"?"Symbol":"Unit"} for ${esc(String(val(part.label,p)).replace(/<[^>]+>/g,""))}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"${okk?" readonly":""}>`;
+  const symHTML=state.guessSym?`<span class="ans-sym ans-sym-g">${gin("sym","symbol",true,G.symOk)} =</span>`:`<span class="ans-sym">${part.sym} =</span>`;
+  const unitHTML=state.guessUnit?gin("unit","unit",true,G.unitOk):`<span class="unit">${part.unit||""}</span>`;
   return `<div class="part${ok?" is-solved":""}">
     <label class="part-label" for="${id}">${val(part.label,p)}</label>
-    <div class="ans-row">
-      <span class="ans-sym">${part.sym} =</span>
+    <div class="ans-row${state.guessUnit?" has-g":""}">
+      ${symHTML}
       <input id="${id}" class="ans" data-part="${part.id}" value="${esc(s.inputs[part.id]||"")}" placeholder="your answer" autocomplete="off" spellcheck="false" enterkeyhint="done"${ok?" readonly":""}>
-      <span class="unit">${part.unit||""}</span>
-      <button class="btn${ok?"":" btn-primary"}" data-act="check" data-part="${part.id}"${ok?" disabled":""}>${ok?"✓ Correct":"Check"}</button>
+      ${unitHTML}
+      <button class="btn${done?"":" btn-primary"}" data-act="check" data-part="${part.id}"${done?" disabled":""}>${done?"✓ Correct":"Check"}</button>
     </div>
+    ${guessFbHTML(s,part)}
     <div class="preview" id="pv-${part.id}" aria-live="polite">${ok?"":previewText(s.inputs[part.id])}</div>
     ${fb?`<div class="fb fb-${fb.kind}" role="status">${fb.msg}</div>`:""}
   </div>`;
@@ -663,8 +771,9 @@ function questionHTML(q){
       <p class="small" style="margin-top:-8px">Words with a dotted underline explain themselves when you click them.</p>
       ${def}
       <div class="answers">
+        ${guessToggleHTML()}
         ${q.parts.map(pt=>partHTML(q,s,pt,p)).join("")}
-        ${allSolved(q)?"":`<p class="calc-note">${CFG.calcNote||"You can type a number (like 13 or 0.31) or a whole calculation (like <code>4+1.5*6</code>, <code>sqrt(16)</code> or <code>2*pi</code>)."}</p>`}
+        ${allSolved(q)?"":`<p class="calc-note">${CFG.calcNote||"You can type a number (like 13 or 0.31) or a whole calculation (like <code>4+1.5*6</code>, <code>sqrt(16)</code> or <code>2*pi</code>)."}${state.guessSym||state.guessUnit?` Typing <code>delta</code>, <code>rho</code>, <code>N_0</code>, <code>x10^23</code> or <code>m^3</code> turns into the symbol as you type.`:""}</p>`}
       </div>
       ${allSolved(q)?solvedHTML(q,s,p,c):""}
     </article>
@@ -709,6 +818,8 @@ function scrollToEl(el,block){if(el)el.scrollIntoView({behavior:reduceMotion?"au
 const curQ=()=>QS[state.cur];
 function checkPart(q,partId){
   const s=state.qs[q.id],p=s.params,c=q.calc(p),part=q.parts.find(x=>x.id===partId);
+  checkGuesses(q,s,part);
+  if(s.solved[partId]){render();const el=$(`.g-in[data-part="${partId}"]:not([readonly])`);if(el)el.focus();return;}   /* number already right: only the guesses were checked */
   const raw=s.inputs[partId]||"",xs=candidates(raw),ans=part.ans(p,c);
   const tol=part.tol!=null?part.tol:0.02,abs=part.abs!=null?part.abs:(ans===0?1e-9:0),F=part.fmt||fmt;   /* no absolute slack unless the answer is 0: answers can be as small as 10⁻²³ */
   const ok=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x-y)<=Math.abs(y)*tol+abs;
@@ -716,7 +827,8 @@ function checkPart(q,partId){
     s.fb[partId]={kind:"info",msg:raw.trim()?"I can't read that. Type a number (like 13 or 0.31) or a calculation (like 4+1.5*6).":"Type your answer first."};
   } else if(xs.some(x=>ok(x,ans))){
     s.solved[partId]=true;
-    s.fb[partId]={kind:"ok",msg:`<b>Correct!</b> ${part.sym} = ${F(ans)} ${part.unit||""}`};
+    const G=guessOf(s,partId),hideSym=state.guessSym&&!G.symOk,hideUnit=state.guessUnit&&!G.unitOk;   /* don't give away a symbol or unit that's being practised */
+    s.fb[partId]={kind:"ok",msg:`<b>Correct!</b> ${hideSym?"":part.sym+" = "}${F(ans)}${hideUnit?"":" "+(part.unit||"")}`};
   } else {
     const traps=part.traps?part.traps(p,c):[];let msg=null;
     for(const x of xs){const t=traps.find(tr=>ok(x,tr[0]));if(t){msg=t[1];break;}}
@@ -758,6 +870,8 @@ function onClick(e){
       state.allArm=false;renewAll();if(state.cur>=QS.length)state.cur=0;render();scrollToEl($("#main"),"start");break;
     case "newallno":state.allArm=false;render();break;
     case "level":setLevel(b.dataset.lv);break;
+    case "gtoggle":state[b.dataset.k]=!state[b.dataset.k];render();break;
+    case "gshow":{const G=guessOf(s,b.dataset.part);G[b.dataset.k+"Shown"]=true;render();break;}
     case "theme":{const next=isDark()?"light":"dark";document.documentElement.setAttribute("data-theme",next);try{localStorage.setItem(THEME_KEY,next);}catch(e){}render();break;}
     case "go":state.cur=+b.dataset.i;render();scrollToEl($("#main"),"start");break;
     case "next":state.cur=Math.min(QS.length,state.cur+1);render();scrollToEl($("#main"),"start");break;
@@ -782,6 +896,10 @@ function onClick(e){
 }
 function onInput(e){
   const t=e.target,q=curQ();if(!q)return;const s=state.qs[q.id];
+  if(t.tagName==="INPUT"&&!e.isComposing&&(t.classList.contains("ans")||t.classList.contains("gv-in")||t.classList.contains("g-in"))){   /* delta → Δ, x10^23 → × 10²³ as you type */
+    const conv=t.dataset.gk==="sym"?liveSym:t.dataset.gk==="unit"?liveUnit:liveNum,old=t.value,nv=conv(old);
+    if(nv!==old){const pos=t.selectionStart==null?old.length:t.selectionStart,np=Math.min(nv.length,conv(old.slice(0,pos)).length);t.value=nv;try{t.setSelectionRange(np,np);}catch(err){}}}
+  if(t.classList.contains("g-in")){const G=guessOf(s,t.dataset.part),k=t.dataset.gk;G[k]=t.value;if(G[k+"Ok"]===false){delete G[k+"Ok"];t.classList.remove("is-bad");}save();return;}
   if(t.classList.contains("ans")){s.inputs[t.dataset.part]=t.value;const pv=$(`#pv-${t.dataset.part}`);if(pv)pv.textContent=previewText(t.value);save();}
   else if(t.classList.contains("gv-in")){s.gv[t.dataset.g]=t.value;if(s.gcheck[t.dataset.g]!==undefined){delete s.gcheck[t.dataset.g];const row=t.closest(".gv-row");if(row){row.classList.remove("ok","bad");const m=$(".gv-mark",row);if(m)m.textContent="";const h=$(".gv-hint",row);if(h)h.remove();}}save();}
 }
@@ -791,6 +909,7 @@ function onKey(e){
   if(e.key==="Escape"&&pickOpen){setPick(false);const bt=$(".qpick-btn");if(bt)bt.focus();return;}
   if(e.key!=="Enter")return;const t=e.target,q=curQ();if(!q||!t.classList)return;
   if(t.classList.contains("ans")&&!t.readOnly){e.preventDefault();checkPart(q,t.dataset.part);}
+  else if(t.classList.contains("g-in")&&!t.readOnly){e.preventDefault();checkPart(q,t.dataset.part);}
   else if(t.classList.contains("gv-in")){e.preventDefault();const b=$('[data-act="gcheck"]');if(b)b.click();}
 }
 let bound=false;
@@ -869,7 +988,7 @@ window.HL={
   version:1,start,selfTest,debug,
   fmt,pick,near,
   mi,up,sb,ssp,OP,FR,SQ,EQ,CALC,HALF,sq2,neg,IMPLIES,AND,PAREN,PI,OMEGA,V0,VI,VF,KE,KEI,KEF,DKE,
-  legend,steps,checkline,finalAns,watch,calcTip,tm,TEX,autoMath,show,
+  legend,steps,checkline,finalAns,watch,calcTip,tm,TEX,autoMath,show,symOk,unitOk,unitParse,symText,liveNum,liveSym,liveUnit,
   viz:{slider:vizSlider,spring:vizSpring}
 };
 })();
