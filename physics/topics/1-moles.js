@@ -88,20 +88,20 @@ PHYS.add("Moles & atoms",[
   ],
   find:p=>[{sym:sb(mi("m"),ATOMS[p.a][1]),name:`mass of one ${ATOMS[p.a][0]}`,unit:"kg",why:"Part (a)."},{sym:sb(mi("m"),MOLS[p.m][1]),name:`mass of one ${MOLS[p.m][0]}`,unit:"kg",why:"Part (b)."}],
   parts:[
-    {id:"ma",label:p=>`(a) Mass of one ${ATOMS[p.a][0]}`,sym:sb(mi("m"),"1"),unit:"kg",ans:(p,c)=>c.ma,traps:(p,c)=>clean([[c.Ma/C.NA,"That's in grams. Use the molar mass in kg/mol (÷ 1000) to get kg."],[c.Ma/1000*C.NA,"Divide by N_A, don't multiply: one particle is a tiny share of a mole."],[C.NA/(c.Ma/1000),"Upside down: m = M ÷ N_A."]],c.ma)},
-    {id:"mm",label:p=>`(b) Mass of one ${MOLS[p.m][0]}`,sym:sb(mi("m"),"2"),unit:"kg",ans:(p,c)=>c.mm,traps:(p,c)=>clean([[c.Mm/C.NA,"That's in grams. Use kg/mol (÷ 1000)."],[c.Mm/1000*C.NA,"Divide by N_A, don't multiply."],[MOLS[p.m][3]?c.Mm/2/1000/C.NA:NaN,"That's one atom. The "+MOLS[p.m][1]+" molecule has two atoms, so use "+c.Mm+" g/mol."]].filter(t=>Number.isFinite(t[0])),c.mm)}
+    {id:"ma",label:p=>`(a) Mass of one ${ATOMS[p.a][0]}`,sym:sb(mi("m"),"0"),unit:"kg",ans:(p,c)=>c.ma,traps:(p,c)=>clean([[c.Ma/C.NA,"That's in grams. Use the molar mass in kg/mol (÷ 1000) to get kg."],[c.Ma/1000*C.NA,"Divide by N_A, don't multiply: one particle is a tiny share of a mole."],[C.NA/(c.Ma/1000),"Upside down: m₀ = M ÷ N_A."]],c.ma)},
+    {id:"mm",label:p=>`(b) Mass of one ${MOLS[p.m][0]}`,sym:sb(mi("m"),"0"),unit:"kg",ans:(p,c)=>c.mm,traps:(p,c)=>clean([[c.Mm/C.NA,"That's in grams. Use kg/mol (÷ 1000)."],[c.Mm/1000*C.NA,"Divide by N_A, don't multiply."],[MOLS[p.m][3]?c.Mm/2/1000/C.NA:NaN,"That's one atom. The "+MOLS[p.m][1]+" molecule has two atoms, so use "+c.Mm+" g/mol."]].filter(t=>Number.isFinite(t[0])),c.mm)}
   ],
   idea:()=>`<p>One mole weighs M grams and holds N_A = 6.022 × 10²³ particles. So <b>one</b> particle weighs M ÷ N_A.</p>
     <ul class="plain"><li>Use M in kg/mol (the g/mol number ÷ 1000) and the answer comes out in kg.</li>
     <li>For a molecule, use the molecule's molar mass: O₂ is two O atoms, so 2 × 16 = 32 g/mol.</li></ul>
     <p class="small">Try it now. The next hint gives you the formula.</p>`,
   formula:()=>EQ(`${sb(mi("m"),"0")}${OP("=")}${FR(MOL,NA)}`)+legend([[sb(mi("m"),"0"),"mass of one atom or molecule","kg"],[MOL,"molar mass","kg/mol"],[NA,"Avogadro's number, 6.022 × 10²³","1/mol"]]),
-  plug:(p,c)=>EQ(`${sb(mi("m"),"1")}${OP("=")}${FR(`${c.Ma}${OP("×")}10<sup>−3</sup>`,`6.022${OP("×")}10<sup>23</sup>`)}${AND}${sb(mi("m"),"2")}${OP("=")}${FR(`${c.Mm}${OP("×")}10<sup>−3</sup>`,`6.022${OP("×")}10<sup>23</sup>`)}`)+calcTip(`${c.Ma}e-3/6.022e23`),
+  plug:(p,c)=>EQ(`${sb(mi("m"),"0")}${OP("=")}${FR(`${c.Ma}${OP("×")}10<sup>−3</sup>`,`6.022${OP("×")}10<sup>23</sup>`)}${AND}${sb(mi("m"),"0")}${OP("=")}${FR(`${c.Mm}${OP("×")}10<sup>−3</sup>`,`6.022${OP("×")}10<sup>23</sup>`)}`)+calcTip(`${c.Ma}e-3/6.022e23`),
   solution:(p,c)=>steps([
-      [`(a) <span class="nf">${ATOMS[p.a][1]}</span>`,CALC(`${sb(mi("m"),"1")} = ${c.Ma} × 10⁻³ ÷ 6.022 × 10²³ = <b>${fmt(c.ma)} kg</b>`)],
-      [`(b) ${MOLS[p.m][1]}`,CALC(`${sb(mi("m"),"2")} = ${c.Mm} × 10⁻³ ÷ 6.022 × 10²³ = <b>${fmt(c.mm)} kg</b>`)]
+      [`(a) <span class="nf">${ATOMS[p.a][1]}</span>`,CALC(`${sb(mi("m"),"0")} = ${c.Ma} × 10⁻³ ÷ 6.022 × 10²³ = <b>${fmt(c.ma)} kg</b>`)],
+      [`(b) ${MOLS[p.m][1]}`,CALC(`${sb(mi("m"),"0")} = ${c.Mm} × 10⁻³ ÷ 6.022 × 10²³ = <b>${fmt(c.mm)} kg</b>`)]
     ])+checkline(`Sense check: the ${MOLS[p.m][1]} molecule is ${fmt(c.Mm/c.Ma)} times heavier than the <span class="nf">${ATOMS[p.a][1]}</span> atom, the same ratio as their molar masses ✓`)+
-    finalAns(`${sb(mi("m"),"1")} = ${fmt(c.ma)} kg, &nbsp;${sb(mi("m"),"2")} = ${fmt(c.mm)} kg`),
+    finalAns(`atom: ${sb(mi("m"),"0")} = ${fmt(c.ma)} kg, &nbsp;molecule: ${sb(mi("m"),"0")} = ${fmt(c.mm)} kg`),
   sheet:[{name:"Mass of one particle",eq:`${sb(mi("m"),"0")}${OP("=")}${FR(MOL,NA)}`,note:"M in kg/mol gives kg."}],
   takeEq:()=>`${sb(mi("m"),"0")}${OP("=")}${FR(MOL,NA)}`,
   takeaway:"Mass of one particle = molar mass (kg/mol) ÷ 6.022 × 10²³.",

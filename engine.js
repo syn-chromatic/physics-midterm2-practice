@@ -586,7 +586,67 @@ function symText(html){
   const d=document.createElement("textarea");d.innerHTML=h;return d.value;
 }
 const symCanon=t=>fromScripts(greekify(String(t))).replace(/ρ/g,"𝒫").replace(/∆/g,"Δ").replace(/[\s  _^{}()·*×]/g,"");
-const symOk=(typed,html)=>{const a=symCanon(typed);return !!a&&a===symCanon(symText(html));};
+/* A symbol is compared as a key: base letter (with Δ) kept as typed, the subscript in lower case, written-out
+   subscript words shortened (average → avg). Each piece of a ratio is keyed on its own. */
+const SUBSYN={average:"avg",mean:"avg",av:"avg",ave:"avg",tot:"total",sum:"total",final:"f",fin:"f",end:"f",
+  initial:"i",init:"i",start:"i","½":"1/2",half:"1/2","05":"1/2",critical:"c",crit:"c",cr:"c"};
+function symKey(t){
+  let s=fromScripts(greekify(String(t||""))).replace(/ρ/g,"𝒫").replace(/∆/g,"Δ").replace(/\bdelta\s*/gi,"Δ")
+    .replace(/[⟨<]\s*([^⟩>]+?)\s*[⟩>]/g,"$1_avg").replace(/([A-Za-zα-ω])\u0304/g,"$1_avg")   /* ⟨v⟩ and v̄ mean the average */
+    .replace(/[\s\u2009\u202f{}()·*×|'′,]/g,"");
+  return s.split("/").map(pc=>{const m=pc.match(/^(Δ?[^_^\d])(.*)$/u);if(!m)return pc.toLowerCase();
+    let sub=m[2].replace(/^_/,"").replace(/[_^]/g,"").toLowerCase();sub=SUBSYN[sub]??sub;return m[1]+sub;}).join("/");
+}
+const symBase=k=>{const m=String(k).match(/^Δ?[^_^\d/]/u);return m?m[0]:k;};
+/* Other ways people write the same quantity (textbooks, Lithuanian/Russian notation, lecture notes). Keyed by the
+   symbol as the site shows it; a question can add more with symAlt:[…] on the part. */
+const SYM_ALT={
+  "n":["ν","n_mol"], "N":["N_atoms","N_molecules","N_particles"], "M":["μ","M_m","M_molar"],
+  "m_0":["m_1","m_a","m_atom","m_molecule","m_mol","m_particle","m_p","m_one"],
+  "m":["m_gas","m_g","m_sample"], "n_0":["n","n_V","N/V","n_conc","c"],
+  "E_avg":["E_k","E_kin","ε","ε_k","K","K_avg","E","W_k","E_K","KE"], "E_total":["E","U","E_k","E_kin","K","W_k","E_sum"],
+  "v_rms":["v_kv","v_sq","v_quad","v_q","u","v_rmsq"], "v_p":["v_mp","v_prob","v_m","v_most","v_pr","v_ml"],
+  "v_avg":["v_ar","v_a","v_mean"], "v_light/v_heavy":["v_1/v_2","v_l/v_h","v_rms,light/v_rms,heavy"], "T_heavy":["T_2","T_h"],
+  "E_p":["U","E_pot","W_p","ε_p","E_P"], "E_p/kT":["U/kT","E/kT","ε_p/kT","E_p/k_BT"], "h_1/2":["h_half","h_0.5","h"],
+  "H":["h_0","H_0","h_s","H_s"], "p/p_0":["p/p_atm","p_h/p_0","p_2/p_1","p/p_sea"], "n/n_0":["n_h/n_0","n_2/n_1","N/N_0"],
+  "λ":["l","ℓ","λ_mfp","l_mfp","l_avg","λ_avg"], "z":["ν","f","Z","z_coll","ν_coll","n_coll"],
+  "η":["μ","e"], "κ":["k","χ","λ","K","k_T"], "P":["Φ","Q/t","P_heat","H","q","w","W","p","P_prob"],
+  "P_emit":["P_e","P_em","P_rad","P_out","P_emitted"], "P_abs":["P_a","P_in","P_absorbed"], "P_net":["P","P_n"],
+  "R_th":["R","R_T","R_total","R_tot"], "T_between":["T_m","T_mid","T_middle","T_x","T_interface","T_b","T_i"],
+  "U_mono":["U_1","U_m","U_He","U_monatomic"], "U_di":["U_2","U_d","U_diatomic"], "γ":["κ","k","C_p/C_V","c_p/c_V","i"],
+  "Q_V":["Q","q_V","q","I_V","Φ","V/t"], "Q_p":["Q","Q_P"], "W_on":["W","A","W'","A'","W_ext"], "W":["A","W_gas"],
+  "ΔU":["ΔE","ΔE_int","ΔU_int"], "W_net":["W","A","A_net","W_cycle"], "Q_in":["Q_H","Q_1","Q_hot","Q_+","Q_heat"],
+  "Q_H":["Q_1","Q_hot","Q_in"], "Q_L":["Q_2","Q_C","Q_cold","Q_out"], "η_claim":["η","e","e_claim","η_c"],
+  "η_C":["η_Carnot","η_max","e_C","η_K","η_ideal","η_id"], "W_max":["W","A_max","A"],
+  "K_fridge":["K","COP","ε","β","K_R","K_C","COP_R","e_R","K_ref","ε_R"],
+  "ΔS_ice":["ΔS_1","ΔS_i"], "ΔS_total":["ΔS","ΔS_univ","ΔS_universe","ΔS_sys"], "ΔS_hot":["ΔS_h","ΔS_1"], "ΔS_cold":["ΔS_c","ΔS_2"],
+  "ΔS_mol":["ΔS_m","Δs","ΔS_molar","ΔS_1"], "Q_rev":["Q"], "T_f":["T","θ","T_eq","T_mix","t_f","T_e","θ_f","t"],
+  "ΔT":["Δt","Δθ"], "T":["t","θ","T_2","T_f"], "ΔL":["Δl","Δℓ"], "L":["l","L_0","l_0","ℓ"], "Δd":["ΔD"],
+  "V_delivered":["V","V_2","V_cold","V_d","V_f"], "ΔV":["dV"],
+  "p_gauge":["p_g","Δp","p_h","p_hyd","p_hydro","p_hs","p_w","p_water","p_rel","p_oil"], "p":["p_abs","p_total","p_a"],
+  "h_oil":["h_o","h_2","h"], "𝒫_oil":["𝒫_o","𝒫_2","𝒫","d_oil","D_oil"], "v_2":["v_out","v_B","v"], "Q_V/":[],
+  "V_sub/V":["V_s/V","V_imm/V","V_under/V","V_in/V","V_sub/V_total","𝒫/𝒫_water","𝒫/𝒫_w","V'/V"],
+  "F_B":["F_A","F_b","F_Arch","F_buoy","B","F_up","F","F_Archimedes"], "Δm":["m","m_extra","m_add","m_load","m_max"],
+  "p_2,iso":["p_iso","p_T","p'","p_isothermal"], "T_c":["T_k","T_K"], "p_c":["p_k","p_K"], "V_c":["V_k","V_m,c","V_K"],
+  "p_ideal":["p_id","p_i","p_ig","p_ig"], "p_vdW":["p_real","p_r","p_vw","p_W","p_VW"], "%":["δ","ε","Δp/p","d","Δ","diff","error"],
+  "t":["τ","Δt"], "q":["Q/m","q_ice","Q_1kg","Q_kg","Q_m"], "Q":["Q_total","Q_heat"]
+};
+const ALTK={};for(const k in SYM_ALT)ALTK[symKey(k)]=SYM_ALT[k].map(symKey);
+/* typed: what they wrote; part: the answer box; parts: every box of this question */
+function symOk(typed,part,parts){
+  const me=symKey(symText(part.sym));typed=String(typed||"").trim();
+  if(me[0]==="Δ"&&/^d\s*[^\d\s_]/u.test(typed))typed="Δ"+typed.slice(1);   /* dS for ΔS */
+  const a=symKey(typed);if(!a)return false;
+  if(a===me)return true;
+  const others=(parts||[]).filter(x=>x!==part).map(x=>symKey(symText(x.sym))).filter(k=>k!==me);
+  if(others.includes(a))return false;                           /* that's the symbol of another box in this question */
+  const ab=symBase(a),bare=a===ab&&!a.includes("/"),shared=others.some(o=>symBase(o)===ab);
+  if(bare&&shared)return false;                                 /* a bare letter another box also uses is ambiguous */
+  if((ALTK[me]||[]).includes(a)||(part.symAlt||[]).map(symKey).includes(a))return true;
+  /* the bare letter is fine when the subscript is only a label and nothing else in the question uses that letter */
+  const b=symBase(me),sub=me.slice(b.length);
+  return bare&&a===b&&/^[a-z]/i.test(sub);
+}
 /* ---- units: turn both into SI base units and compare ---- */
 const UNITS={kg:[1,"kg"],g:[1e-3,"kg"],mg:[1e-6,"kg"],m:[1,"m"],cm:[1e-2,"m"],mm:[1e-3,"m"],km:[1e3,"m"],dm:[0.1,"m"],nm:[1e-9,"m"],"μm":[1e-6,"m"],"µm":[1e-6,"m"],
   s:[1,"s"],min:[60,"s"],h:[3600,"s"],K:[1,"K"],"°C":[1,"C"],degC:[1,"C"],C:[1,"C"],mol:[1,"mol"],"%":[1,"%"],
@@ -631,7 +691,7 @@ function guessOf(s,pid){s.guess=s.guess||{};return s.guess[pid]=s.guess[pid]||{}
 function guessDone(s,pid){const G=(s.guess||{})[pid]||{};return (!state.guessSym||G.symOk)&&(!state.guessUnit||G.unitOk);}
 function checkGuesses(q,s,part){
   const G=guessOf(s,part.id);
-  if(state.guessSym&&!G.symOk&&(G.sym||"").trim())G.symOk=symOk(G.sym,part.sym);
+  if(state.guessSym&&!G.symOk&&(G.sym||"").trim())G.symOk=symOk(G.sym,part,q.parts);
   if(state.guessUnit&&!G.unitOk&&((G.unit||"").trim()||!String(part.unit||"").trim()))
     G.unitOk=unitOk(G.unit||"",part.unit)||part.unit==="°C"&&/Δ/.test(symText(part.sym))&&unitOk(G.unit||"","K");   /* a temperature change is the same in K */
 }
@@ -642,7 +702,7 @@ function guessToggleHTML(){
 function guessFbHTML(s,part){
   const G=(s.guess||{})[part.id]||{},out=[];
   const line=(on,ok,shown,label,k,right)=>{if(!on||ok==null&&!shown)return;
-    if(ok)out.push(`<span class="gfb-ok">${label} ✓</span>`);
+    if(ok)out.push(`<span class="gfb-ok">${label} ✓</span>${k==="sym"&&symKey(G.sym)!==symKey(symText(part.sym))?`<span class="gfb-shown">(the sheet writes ${part.sym})</span>`:""}`);
     else if(shown)out.push(`<span class="gfb-shown">${label}: ${right}</span>`);
     else out.push(`<span class="gfb-bad">${label} ✗ not that one</span> <button class="linkbtn" data-act="gshow" data-part="${part.id}" data-k="${k}">Show me</button>`);};
   line(state.guessSym,G.symOk,G.symShown,"Symbol","sym",part.sym);
@@ -821,6 +881,8 @@ function checkPart(q,partId){
   checkGuesses(q,s,part);
   if(s.solved[partId]){render();const el=$(`.g-in[data-part="${partId}"]:not([readonly])`);if(el)el.focus();return;}   /* number already right: only the guesses were checked */
   const raw=s.inputs[partId]||"",xs=candidates(raw),ans=part.ans(p,c);
+  if(!raw.trim()&&(state.guessSym||state.guessUnit)){const G=guessOf(s,partId);
+    if((G.sym||"").trim()||(G.unit||"").trim()){delete s.fb[partId];save();render();const el=$(`#ans-${q.id}-${partId}`);if(el)el.focus();return;}}   /* only the symbol/unit was checked */
   const tol=part.tol!=null?part.tol:0.02,abs=part.abs!=null?part.abs:(ans===0?1e-9:0),F=part.fmt||fmt;   /* no absolute slack unless the answer is 0: answers can be as small as 10⁻²³ */
   const ok=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x-y)<=Math.abs(y)*tol+abs;
   if(!xs.length){
@@ -988,7 +1050,7 @@ window.HL={
   version:1,start,selfTest,debug,
   fmt,pick,near,
   mi,up,sb,ssp,OP,FR,SQ,EQ,CALC,HALF,sq2,neg,IMPLIES,AND,PAREN,PI,OMEGA,V0,VI,VF,KE,KEI,KEF,DKE,
-  legend,steps,checkline,finalAns,watch,calcTip,tm,TEX,autoMath,show,symOk,unitOk,unitParse,symText,liveNum,liveSym,liveUnit,
+  legend,steps,checkline,finalAns,watch,calcTip,tm,TEX,autoMath,show,symOk,symKey,unitOk,unitParse,symText,liveNum,liveSym,liveUnit,
   viz:{slider:vizSlider,spring:vizSpring}
 };
 })();
