@@ -632,20 +632,26 @@ const SYM_ALT={
   "t":["τ","Δt"], "q":["Q/m","q_ice","Q_1kg","Q_kg","Q_m"], "Q":["Q_total","Q_heat"]
 };
 const ALTK={};for(const k in SYM_ALT)ALTK[symKey(k)]=SYM_ALT[k].map(symKey);
-/* typed: what they wrote; part: the answer box; parts: every box of this question */
+/* typed: what they wrote; part: the answer box; parts: every box of this question.
+   The letter is what matters: the box already says which quantity it is. So the bare letter is always fine, and a
+   subscript that is only a label (a step number, water/ice, hot/cold, f, total…) can be the student's own.
+   Not fine: m for m₀ (and n/n₀, p/p₀, gauge pressure), which are different quantities on the sheet; a subscript that
+   names a different quantity (v_rms in the v_avg box); another box's labelled symbol (Q_L in the Q_H box). */
+const STRONG=new Set(["0","rms","avg","mp","p","v","c","gauge","abs","mol","k","kin","pot"]);
+const NOBARE=new Set(["0","gauge"]);
 function symOk(typed,part,parts){
   const me=symKey(symText(part.sym));typed=String(typed||"").trim();
   if(me[0]==="Δ"&&/^d\s*[^\d\s_]/u.test(typed))typed="Δ"+typed.slice(1);   /* dS for ΔS */
   const a=symKey(typed);if(!a)return false;
   if(a===me)return true;
+  const b=symBase(me),sub=me.slice(b.length),ab=symBase(a),asub=a.slice(ab.length);
+  const numSub=k=>/^\d+$/.test(k.slice(symBase(k).length));
   const others=(parts||[]).filter(x=>x!==part).map(x=>symKey(symText(x.sym))).filter(k=>k!==me);
-  if(others.includes(a))return false;                           /* that's the symbol of another box in this question */
-  const ab=symBase(a),bare=a===ab&&!a.includes("/"),shared=others.some(o=>symBase(o)===ab);
-  if(bare&&shared)return false;                                 /* a bare letter another box also uses is ambiguous */
+  if(others.includes(a)&&(asub||ab!==b)&&!(numSub(a)&&numSub(me)))return false;   /* another box's labelled symbol */
   if((ALTK[me]||[]).includes(a)||(part.symAlt||[]).map(symKey).includes(a))return true;
-  /* the bare letter is fine when the subscript is only a label and nothing else in the question uses that letter */
-  const b=symBase(me),sub=me.slice(b.length);
-  return bare&&a===b&&/^[a-z]/i.test(sub);
+  if(me.includes("/")||a.includes("/")||ab!==b)return false;
+  if(!asub)return !NOBARE.has(sub);
+  return !STRONG.has(sub)&&!STRONG.has(asub);                     /* own label: fine unless a subscript changes the quantity */
 }
 /* ---- units: turn both into SI base units and compare ---- */
 const UNITS={kg:[1,"kg"],g:[1e-3,"kg"],mg:[1e-6,"kg"],m:[1,"m"],cm:[1e-2,"m"],mm:[1e-3,"m"],km:[1e3,"m"],dm:[0.1,"m"],nm:[1e-9,"m"],"μm":[1e-6,"m"],"µm":[1e-6,"m"],
