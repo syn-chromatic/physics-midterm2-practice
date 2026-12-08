@@ -635,7 +635,7 @@ const ALTK={};for(const k in SYM_ALT)ALTK[symKey(k)]=SYM_ALT[k].map(symKey);
 /* typed: what they wrote; part: the answer box; parts: every box of this question.
    The letter is what matters: the box already says which quantity it is. So the bare letter is always fine, and a
    subscript that is only a label (a step number, water/ice, hot/cold, f, total…) can be the student's own.
-   Not fine: m for m₀ (and n/n₀, p/p₀, gauge pressure), which are different quantities on the sheet; a subscript that
+   Not fine: m for m₀ (and n/n₀, p/p₀, gauge pressure), which are different quantities; a subscript that
    names a different quantity (v_rms in the v_avg box); another box's labelled symbol (Q_L in the Q_H box). */
 const STRONG=new Set(["0","rms","avg","mp","p","v","c","gauge","abs","mol","k","kin","pot"]);
 const NOBARE=new Set(["0","gauge"]);
@@ -708,7 +708,7 @@ function guessToggleHTML(){
 function guessFbHTML(s,part){
   const G=(s.guess||{})[part.id]||{},out=[];
   const line=(on,ok,shown,label,k,right)=>{if(!on||ok==null&&!shown)return;
-    if(ok)out.push(`<span class="gfb-ok">${label} ✓</span>${k==="sym"&&symKey(G.sym)!==symKey(symText(part.sym))?`<span class="gfb-shown">(the sheet writes ${part.sym})</span>`:""}`);
+    if(ok)out.push(`<span class="gfb-ok">${label} ✓</span>`);
     else if(shown)out.push(`<span class="gfb-shown">${label}: ${right}</span>`);
     else out.push(`<span class="gfb-bad">${label} ✗ not that one</span> <button class="linkbtn" data-act="gshow" data-part="${part.id}" data-k="${k}">Show me</button>`);};
   line(state.guessSym,G.symOk,G.symShown,"Symbol","sym",part.sym);
